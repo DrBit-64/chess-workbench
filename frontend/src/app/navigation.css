@@ -17,3 +17,18 @@
     line-height: 44px;
   }
 }
+
+.workbench-header .workbench-practice-shortcut {
+  display: none;
+}
+@media (max-width: 640px) {
+  .workbench-header .workbench-practice-shortcut {
+    display: block;
+    float: right;
+    padding: 3px 10px;
+    color: #eef7ee;
+    background: #315c45;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+}

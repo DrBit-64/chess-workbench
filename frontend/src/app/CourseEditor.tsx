@@ -1220,6 +1220,11 @@ function CourseEditorSession({ courseId }: { courseId: string }) {
   } else if (!editor) {
     contentStatus = directoryStatus ?? <Empty description="本课程还没有章节" />;
   }
+  const practiceLink = current
+    ? pendingFen
+      ? '/practice?from=engine&fen=' + encodeURIComponent(pendingFen)
+      : '/practice?from=book&ref=' + current.id
+    : undefined;
   const scoreControls = scoreRootId ? (
     <CourseScoreControls
       readerOnly={compactReader}
@@ -1387,6 +1392,20 @@ function CourseEditorSession({ courseId }: { courseId: string }) {
                     },
                     items: [
                       { key: 'chapters', label: '章节目录' },
+                      ...(practiceLink
+                        ? [
+                            {
+                              key: 'practice',
+                              label: '从这里练',
+                              disabled: dirty,
+                            },
+                            {
+                              key: 'enroll',
+                              label: '加入复习',
+                              disabled: dirty,
+                            },
+                          ]
+                        : []),
                       ...(hasReaderBoard
                         ? [
                             {
@@ -1417,6 +1436,13 @@ function CourseEditorSession({ courseId }: { courseId: string }) {
                       { key: 'edit', label: '编辑课程' },
                     ],
                     onClick: ({ key }) => {
+                      if (
+                        (key === 'practice' || key === 'enroll') &&
+                        practiceLink
+                      )
+                        void navigate(
+                          practiceLink + (key === 'enroll' ? '&enroll=1' : ''),
+                        );
                       if (key === 'chapters') showReaderPanel('chapters');
                       if (key === 'engine') engine.setEnabled(!engine.enabled);
                       if (key === 'analyze') void chapterAnalysis.start();
@@ -1875,6 +1901,22 @@ function CourseEditorSession({ courseId }: { courseId: string }) {
             </div>
           </div>
           {!compactReader && scoreControls}
+          {!compactReader && practiceLink && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                disabled={dirty}
+                onClick={() => void navigate(practiceLink)}
+              >
+                从这里练
+              </Button>
+              <Button
+                disabled={dirty}
+                onClick={() => void navigate(practiceLink + '&enroll=1')}
+              >
+                加入复习
+              </Button>
+            </div>
+          )}
         </Card>
       </CourseWorkbenchLayout>
       <Modal

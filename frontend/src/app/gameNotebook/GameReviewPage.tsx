@@ -738,7 +738,29 @@ function GameReview({
           <Dropdown
             trigger={['click']}
             menu={{
+              style: { maxHeight: 'min(24rem,75dvh)', overflowY: 'auto' },
               items: [
+                {
+                  key: 'practice',
+                  label: '从这里练',
+                  disabled: busy,
+                  onClick: () =>
+                    void navigate(
+                      board.temporary
+                        ? '/practice?from=engine&fen=' +
+                            encodeURIComponent(board.fen ?? node.fen)
+                        : '/practice?from=game&ref=' + node.id,
+                    ),
+                },
+                {
+                  key: 'practice-before',
+                  label: '练这步之前',
+                  disabled: !node.parent_id || board.temporary || busy,
+                  onClick: () =>
+                    void navigate(
+                      '/practice?from=game&before=1&ref=' + node.id,
+                    ),
+                },
                 {
                   key: 'note',
                   label: node.note ? '编辑棋步评语' : '写棋步评语',
@@ -834,6 +856,9 @@ function GameReview({
             bookmarks={starred}
             evaluations={analysis.scores}
             editingBusy={busy}
+            onPractice={(target) =>
+              void navigate('/practice?from=game&before=1&ref=' + target.id)
+            }
             onMoveAction={editTree}
             onSelect={select}
           />

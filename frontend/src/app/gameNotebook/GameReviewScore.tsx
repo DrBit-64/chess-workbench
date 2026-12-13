@@ -56,6 +56,7 @@ export function GameReviewScore({
   evaluations,
   onSelect,
   onMoveAction,
+  onPractice,
   editingBusy = false,
 }: {
   visible: boolean;
@@ -65,6 +66,7 @@ export function GameReviewScore({
   bookmarks: ReadonlyMap<string, unknown>;
   evaluations?: ReadonlyMap<string, string>;
   onSelect: (node: ReviewNode) => void;
+  onPractice?: (node: ReviewNode) => void;
   onMoveAction?: (action: NotebookMoveAction, node: ReviewNode) => void;
   editingBusy?: boolean;
 }) {
@@ -341,6 +343,7 @@ export function GameReviewScore({
             (node) => node.sort_order > target.sort_order,
           )}
           isPreferredLine={score.mainline.some((node) => node.id === target.id)}
+          onPractice={onPractice ? () => onPractice(target) : undefined}
           onClose={clearMenu}
           onAction={(action) => {
             if (action === 'delete_subtree') setDeleting(target);

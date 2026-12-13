@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+
 import { createPortal } from 'react-dom';
 import { moveLabel, type ReviewNode } from './reviewTypes';
 
@@ -24,6 +25,7 @@ export function GameReviewMoveMenu({
   isPreferredLine,
   onClose,
   onAction,
+  onPractice,
 }: {
   anchor: MoveMenuAnchor;
   node: ReviewNode;
@@ -31,6 +33,7 @@ export function GameReviewMoveMenu({
   canDemote: boolean;
   isPreferredLine: boolean;
   onClose: () => void;
+  onPractice?: () => void;
   onAction: (action: NotebookMoveAction) => void;
 }) {
   const menu = useRef<HTMLDivElement>(null);
@@ -117,6 +120,18 @@ export function GameReviewMoveMenu({
         </button>
       ) : (
         <>
+          {onPractice && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onClose();
+                onPractice();
+              }}
+            >
+              练这步之前
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

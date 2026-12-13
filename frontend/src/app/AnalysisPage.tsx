@@ -400,6 +400,11 @@ export function AnalysisPage({
             评分固定采用白方视角；正值对白方有利，负值对黑方有利。
           </Typography.Text>
         </div>
+        <Button
+          href={'/practice?from=engine&fen=' + encodeURIComponent(activeFen)}
+        >
+          从这里练
+        </Button>
         <Segmented
           aria-label="工作台模式"
           value={mode}

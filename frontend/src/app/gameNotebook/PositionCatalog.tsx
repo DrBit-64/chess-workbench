@@ -383,6 +383,13 @@ export function PositionCatalog() {
                     >
                       练习局面
                     </Link>
+                    <Link
+                      className="nb-btn"
+                      to={'/practice?from=bookmark&enroll=1&ref=' + item.id}
+                      onClick={back.remember}
+                    >
+                      加入复习
+                    </Link>
                     <details className="nb-details nb-manage">
                       <summary>管理收藏</summary>
                       <div className="nb-actions">

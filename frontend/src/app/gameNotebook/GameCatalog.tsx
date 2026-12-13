@@ -128,6 +128,12 @@ export function GameCatalog() {
       title="我的棋谱"
       actions={
         <>
+          <button
+            className="nb-btn"
+            onClick={() => void navigate('/practice?tab=found&scan=1')}
+          >
+            扫描残局
+          </button>
           <NotebookAccounts
             onImported={() => {
               void mutate();

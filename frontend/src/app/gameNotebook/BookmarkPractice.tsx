@@ -244,6 +244,16 @@ function Exercise({
           回到原谱
         </Link>
       </p>
+      {!editing && (
+        <div className="nb-practice-actions">
+          <Link to={'/practice?from=bookmark&enroll=1&ref=' + bookmark.id}>
+            加入复习
+          </Link>
+          <Link to={'/practice?from=bookmark&free=1&ref=' + bookmark.id}>
+            自由续弈
+          </Link>
+        </div>
+      )}
       <div className="nb-practice-grid">
         <div className="nb-practice-board">
           <WorkbenchBoard

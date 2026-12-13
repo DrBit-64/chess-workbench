@@ -51,14 +51,15 @@ const PositionCatalog = lazy(() =>
 const GameReview = lazy(() => import('./gameNotebook/GameReviewPage'));
 const BookmarkPractice = lazy(() => import('./gameNotebook/BookmarkPractice'));
 
+const TrainingPage = lazy(() => import('./training/TrainingPage'));
 const navigation = [
   { key: '/', label: <Link to="/">首页</Link> },
   { key: '/learn', label: <Link to="/learn">学习</Link> },
   { key: '/sources', label: <Link to="/sources">资料</Link> },
   { key: '/games', label: <Link to="/games">我的对局</Link> },
   { key: '/analysis', label: <Link to="/analysis">引擎</Link> },
+  { key: '/practice', label: <Link to="/practice">练习</Link> },
   { key: '/repertoire', label: '个人开局库', disabled: true },
-  { key: '/practice', label: '练习', disabled: true },
 ];
 
 function AnalysisRoute() {
@@ -109,6 +110,9 @@ export function App() {
           level={3}
         >
           ChessWorkbench
+          <Link className="workbench-practice-shortcut" to="/practice">
+            练习
+          </Link>
         </Typography.Title>
         <Menu
           className="min-w-0 flex-1"
@@ -147,6 +151,7 @@ export function App() {
             />
             <Route path="/games/:gameId" element={<GameReview />} />
             <Route path="/analysis" element={<AnalysisRoute />} />
+            <Route path="/practice" element={<TrainingPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
