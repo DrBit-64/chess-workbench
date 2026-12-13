@@ -4,7 +4,7 @@
 
 课程、原始文件和提取记录默认保存在自己的电脑上。PDF AI 提取需要调用外部模型，会将选定页段及续接所需的前文信息发送给配置的供应商，并产生 API 费用；不配置模型也可以使用课程和 PGN 等功能。
 
-个人开局库和间隔复习的规划见[当前开发计划](docs/development-plan.md)。
+个人开局库的规划见[当前开发计划](docs/development-plan.md)。
 
 ## 环境准备
 
@@ -129,6 +129,39 @@ CHESS_WORKBENCH_STOCKFISH_PATH=/absolute/path/to/stockfish
 ```
 
 引擎的线程数和内存上限可通过 `.env` 中的 `CHESS_WORKBENCH_ENGINE_MAX_THREADS` 和 `CHESS_WORKBENCH_ENGINE_MAX_HASH_MB` 调整。Syzygy 残局表库是可选的，默认目录为 `data/tablebases/syzygy/`。
+
+## 残局训练与今日复习
+
+最快的入口是「我的对局 → 打开一盘棋 → 棋步菜单 → 练这步之前」。系统从走出该着之前的局面开始，保留原着作为返回位置。棋书和引擎页可从当前局面开练。手机阅读器的入口位于更多阅读选项。也可以从「练习」输入六字段 FEN。
+
+- **按谱作答**使用收藏或谜题的答案。**自由续弈**接受所有合法走法，精确失胜或失和时可立即重试，也可选择结束后复盘。只有确认「保存为变例」才把练习棋步写回原谱。
+- **今日复习**列出未完成的训练和已经到期的卡片。初次可直接试练，结束后选「重来／困难／良好／简单」加入 FSRS。主动加入复习的题会立即到期。退出或跳过评分不修改排期。复习按模式、执色和目标分别保存。
+- **实战发现**里先填写本人在棋谱中的账号并扫描已有对局。此后匹配的新对局会自动增量扫描，可在设置关闭。只指定执色适合手动扫描本人始终执同一方的一批棋局。可按需开启表外引擎估计，核实后再收录。
+- **公共题库**接受本机已解压的 [Lichess CSV](https://database.lichess.org/#puzzles)。输入主题、等级和数量后分批导入。空主题表示不限，重复题号跳过。第一手已由对方走出，从第二手开始答题。
+
+### 安装可选资源
+
+在 WSL 项目根目录运行以下命令。首次安装需要联网和数 GB 的可用空间，已有模型与表库可重复使用。
+
+```bash
+make bootstrap
+make install-stockfish
+make install-endgames
+./start.sh
+```
+
+「练习 → 训练设置」列出本地资源。默认安装 CPU 版 Maia-3 5M、独立 Python 环境以及三到五子 Syzygy WDL 和 DTZ 表。模型第一次应招才加载。也可单独安装或改用更大的模型。
+
+```bash
+uv run --project backend --locked python scripts/install_endgames.py --model none --pieces 5
+uv run --project backend --locked python scripts/install_endgames.py --model 23m --pieces 0
+```
+
+模型选项有 `5m`、`23m`、`79m` 和 `none`。表库选项为 `3`、`4`、`5` 和 `0`。默认目录为 `data/engines/maia3/`、`data/engines/maia3/venv/` 与 `data/tablebases/syzygy/`。自定义位置可配置 `CHESS_WORKBENCH_MAIA_PATH`、`CHESS_WORKBENCH_MAIA_PYTHON` 和 `CHESS_WORKBENCH_SYZYGY_PATH`。使用自定义模型目录时，同时将 Python 路径设到该目录下的 `venv/bin/python`。
+
+「拟人对手」按对手棋力抽样。「顽强防守」在保值着中挑选更容易让你走错的防守，默认模拟 1500 分。缺模型时退回保值着或 Stockfish。缺表时引擎判断标作估计，不作确定性判错。没有任何引擎也能浏览和按谱答题。六、七子优先使用已有本地表，可在训练设置允许缺表时向 Lichess 查询。默认关闭联网查询，开启后仅发送局面 FEN。单独输入 FEN 无法还原此前的重复历史。
+
+更多设计与验收方法见[残局训练决策记录](docs/decisions/0029-endgame-training.md)和[开发交接](docs/agent/endgame-training-handoff.md)。
 
 ## 可选：启用 PDF AI 提取
 
