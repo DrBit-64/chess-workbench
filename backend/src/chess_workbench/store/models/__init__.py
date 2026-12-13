@@ -59,8 +59,20 @@ from chess_workbench.store.models.review import (
     PdfReviewRevision,
     PdfReviewSession,
 )
+from chess_workbench.store.models.training import (
+    TrainingAttempt,
+    TrainingCard,
+    TrainingItem,
+    TrainingPreferences,
+    TrainingScan,
+)
 
 __all__ = [
+    "TrainingItem",
+    "TrainingCard",
+    "TrainingAttempt",
+    "TrainingPreferences",
+    "TrainingScan",
     "ArchiveMixin",
     "Course",
     "CourseContentBlock",

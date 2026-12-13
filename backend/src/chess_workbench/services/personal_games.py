@@ -346,6 +346,9 @@ async def _save_game(
             raise
         return NotebookImportItem(index=selection.index, id=existing, created=False)
     await persist_game_tree(session, row.id, game.root)
+    from chess_workbench.services.training.scanner import after_import
+
+    await after_import(session, row)
     return NotebookImportItem(index=selection.index, id=row.id, created=True)
 
 

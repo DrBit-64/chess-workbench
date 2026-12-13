@@ -1661,6 +1661,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/training/attempts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Attempt */
+        get: operations["getTrainingAttempt"];
+        put?: never;
+        /** Play */
+        post: operations["advanceTraining"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Puzzles */
+        post: operations["importTrainingRows"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Items */
+        get: operations["listTrainingItems"];
+        put?: never;
+        /** Create */
+        post: operations["createTrainingItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/items/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail */
+        get: operations["getTrainingItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare */
+        post: operations["prepareTraining"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resources */
+        get: operations["getTrainingResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scan */
+        post: operations["startTrainingScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Preferences */
+        put: operations["saveTrainingPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -24163,6 +24301,2038 @@ export interface operations {
                         reason: string | null;
                         /** Wdl */
                         wdl: number | null;
+                    };
+                };
+            };
+        };
+    };
+    getTrainingAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Available */
+                        available: boolean;
+                        /**
+                         * Id
+                         * Format: uuid
+                         */
+                        id: string;
+                        /**
+                         * Item Id
+                         * Format: uuid
+                         */
+                        item_id: string;
+                        /** Source Version */
+                        source_version: number | null;
+                        /** Run */
+                        state: {
+                            /**
+                             * Assisted
+                             * @default []
+                             */
+                            assisted: string[];
+                            /**
+                             * Discarded
+                             * @default []
+                             */
+                            discarded: {
+                                /** By */
+                                by: string;
+                                /**
+                                 * Error
+                                 * @default
+                                 */
+                                error: string;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Notice
+                                 * @default
+                                 */
+                                notice: string;
+                                /**
+                                 * Risks
+                                 * @default {}
+                                 */
+                                risks: {
+                                    [key: string]: number;
+                                };
+                                /** San */
+                                san: string;
+                                /** Uci */
+                                uci: string;
+                                /** Judgement */
+                                verdict: {
+                                    /**
+                                     * Claim
+                                     * @default false
+                                     */
+                                    claim: boolean;
+                                    /**
+                                     * Estimated
+                                     * @default false
+                                     */
+                                    estimated: boolean;
+                                    /**
+                                     * Source
+                                     * @default 未知
+                                     */
+                                    source: string;
+                                    /**
+                                     * Value
+                                     * @default null
+                                     */
+                                    value: number | null;
+                                };
+                            }[][];
+                            /**
+                             * Errors
+                             * @default []
+                             */
+                            errors: {
+                                /** Fen */
+                                fen: string;
+                                /** Ply */
+                                ply: number;
+                                /** Reason */
+                                reason: string;
+                                /** San */
+                                san: string;
+                            }[];
+                            /**
+                             * Hint
+                             * @default
+                             */
+                            hint: string;
+                            /** Judgement */
+                            initial: {
+                                /**
+                                 * Claim
+                                 * @default false
+                                 */
+                                claim: boolean;
+                                /**
+                                 * Estimated
+                                 * @default false
+                                 */
+                                estimated: boolean;
+                                /**
+                                 * Source
+                                 * @default 未知
+                                 */
+                                source: string;
+                                /**
+                                 * Value
+                                 * @default null
+                                 */
+                                value: number | null;
+                            };
+                            /**
+                             * Next Due
+                             * Format: date-time
+                             * @default null
+                             */
+                            next_due: string | null;
+                            /** Options */
+                            options: {
+                                /**
+                                 * Budget
+                                 * @default 1800
+                                 */
+                                budget: number;
+                                /**
+                                 * Elo
+                                 * @default 1500
+                                 */
+                                elo: number;
+                                /**
+                                 * Feedback
+                                 * @default instant
+                                 * @enum {string}
+                                 */
+                                feedback: "instant" | "later";
+                                /**
+                                 * @default free
+                                 * @enum {string}
+                                 */
+                                goal: "win" | "draw" | "free";
+                                /**
+                                 * Mode
+                                 * @default play
+                                 * @enum {string}
+                                 */
+                                mode: "line" | "play";
+                                /**
+                                 * @default maia3-5m
+                                 * @enum {string}
+                                 */
+                                model: "maia3-5m" | "maia3-23m" | "maia3-79m";
+                                /**
+                                 * @default resist
+                                 * @enum {string}
+                                 */
+                                opponent: "stockfish" | "maia" | "resist";
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            };
+                            /**
+                             * Pending
+                             * @default false
+                             */
+                            pending: boolean;
+                            /**
+                             * Rating
+                             * @default null
+                             */
+                            rating: number | null;
+                            /**
+                             * Result
+                             * @default
+                             */
+                            result: string;
+                            /**
+                             * Revealed
+                             * @default false
+                             */
+                            revealed: boolean;
+                            /**
+                             * Saved
+                             * Format: uuid
+                             * @default null
+                             */
+                            saved: string | null;
+                            /** Snapshot */
+                            source: {
+                                /**
+                                 * Bookmark
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                bookmark: string | null;
+                                /**
+                                 * Course
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                course: string | null;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Game
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                game: string | null;
+                                /**
+                                 * History
+                                 * @default []
+                                 */
+                                history: string[];
+                                /** @enum {string} */
+                                kind: "game" | "book" | "bookmark" | "fen" | "engine" | "public";
+                                /**
+                                 * Lines
+                                 * @default []
+                                 */
+                                lines: string[][];
+                                /**
+                                 * Link
+                                 * @default
+                                 */
+                                link: string;
+                                /**
+                                 * Module
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                module: string | null;
+                                /**
+                                 * Node
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                node: string | null;
+                                /**
+                                 * Note
+                                 * @default
+                                 */
+                                note: string;
+                                /**
+                                 * Occurrence
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                occurrence: string | null;
+                                /**
+                                 * Original
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                original: string | null;
+                                /**
+                                 * Pages
+                                 * @default []
+                                 */
+                                pages: string[];
+                                /**
+                                 * Prompt
+                                 * @default
+                                 */
+                                prompt: string;
+                                /**
+                                 * Puzzle
+                                 * @default
+                                 */
+                                puzzle: string;
+                                /**
+                                 * Rating
+                                 * @default null
+                                 */
+                                rating: number | null;
+                                /** Root */
+                                root: string;
+                                /**
+                                 * San
+                                 * @default
+                                 */
+                                san: string;
+                                /**
+                                 * Tags
+                                 * @default
+                                 */
+                                tags: string;
+                                /** Title */
+                                title: string;
+                            };
+                            /**
+                             * Standard
+                             * @default false
+                             */
+                            standard: boolean;
+                            /**
+                             * Steps
+                             * @default []
+                             */
+                            steps: {
+                                /** By */
+                                by: string;
+                                /**
+                                 * Error
+                                 * @default
+                                 */
+                                error: string;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Notice
+                                 * @default
+                                 */
+                                notice: string;
+                                /**
+                                 * Risks
+                                 * @default {}
+                                 */
+                                risks: {
+                                    [key: string]: number;
+                                };
+                                /** San */
+                                san: string;
+                                /** Uci */
+                                uci: string;
+                                /** Judgement */
+                                verdict: {
+                                    /**
+                                     * Claim
+                                     * @default false
+                                     */
+                                    claim: boolean;
+                                    /**
+                                     * Estimated
+                                     * @default false
+                                     */
+                                    estimated: boolean;
+                                    /**
+                                     * Source
+                                     * @default 未知
+                                     */
+                                    source: string;
+                                    /**
+                                     * Value
+                                     * @default null
+                                     */
+                                    value: number | null;
+                                };
+                            }[];
+                        };
+                        /**
+                         * Updated At
+                         * Format: date-time
+                         */
+                        updated_at: string;
+                        /** Version */
+                        version: number;
+                    };
+                };
+            };
+        };
+    };
+    advanceTraining: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Action
+                     * @enum {string}
+                     */
+                    action: "move" | "reply" | "undo" | "retry" | "continue" | "hint" | "source" | "finish" | "claim" | "grade" | "save" | "standard";
+                    /** Expected Version */
+                    expected_version: number;
+                    /**
+                     * Rating
+                     * @default null
+                     */
+                    rating?: number | null;
+                    /**
+                     * Source Version
+                     * @default null
+                     */
+                    source_version?: number | null;
+                    /**
+                     * Uci
+                     * @default null
+                     */
+                    uci?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Available */
+                        available: boolean;
+                        /**
+                         * Id
+                         * Format: uuid
+                         */
+                        id: string;
+                        /**
+                         * Item Id
+                         * Format: uuid
+                         */
+                        item_id: string;
+                        /** Source Version */
+                        source_version: number | null;
+                        /** Run */
+                        state: {
+                            /**
+                             * Assisted
+                             * @default []
+                             */
+                            assisted: string[];
+                            /**
+                             * Discarded
+                             * @default []
+                             */
+                            discarded: {
+                                /** By */
+                                by: string;
+                                /**
+                                 * Error
+                                 * @default
+                                 */
+                                error: string;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Notice
+                                 * @default
+                                 */
+                                notice: string;
+                                /**
+                                 * Risks
+                                 * @default {}
+                                 */
+                                risks: {
+                                    [key: string]: number;
+                                };
+                                /** San */
+                                san: string;
+                                /** Uci */
+                                uci: string;
+                                /** Judgement */
+                                verdict: {
+                                    /**
+                                     * Claim
+                                     * @default false
+                                     */
+                                    claim: boolean;
+                                    /**
+                                     * Estimated
+                                     * @default false
+                                     */
+                                    estimated: boolean;
+                                    /**
+                                     * Source
+                                     * @default 未知
+                                     */
+                                    source: string;
+                                    /**
+                                     * Value
+                                     * @default null
+                                     */
+                                    value: number | null;
+                                };
+                            }[][];
+                            /**
+                             * Errors
+                             * @default []
+                             */
+                            errors: {
+                                /** Fen */
+                                fen: string;
+                                /** Ply */
+                                ply: number;
+                                /** Reason */
+                                reason: string;
+                                /** San */
+                                san: string;
+                            }[];
+                            /**
+                             * Hint
+                             * @default
+                             */
+                            hint: string;
+                            /** Judgement */
+                            initial: {
+                                /**
+                                 * Claim
+                                 * @default false
+                                 */
+                                claim: boolean;
+                                /**
+                                 * Estimated
+                                 * @default false
+                                 */
+                                estimated: boolean;
+                                /**
+                                 * Source
+                                 * @default 未知
+                                 */
+                                source: string;
+                                /**
+                                 * Value
+                                 * @default null
+                                 */
+                                value: number | null;
+                            };
+                            /**
+                             * Next Due
+                             * Format: date-time
+                             * @default null
+                             */
+                            next_due: string | null;
+                            /** Options */
+                            options: {
+                                /**
+                                 * Budget
+                                 * @default 1800
+                                 */
+                                budget: number;
+                                /**
+                                 * Elo
+                                 * @default 1500
+                                 */
+                                elo: number;
+                                /**
+                                 * Feedback
+                                 * @default instant
+                                 * @enum {string}
+                                 */
+                                feedback: "instant" | "later";
+                                /**
+                                 * @default free
+                                 * @enum {string}
+                                 */
+                                goal: "win" | "draw" | "free";
+                                /**
+                                 * Mode
+                                 * @default play
+                                 * @enum {string}
+                                 */
+                                mode: "line" | "play";
+                                /**
+                                 * @default maia3-5m
+                                 * @enum {string}
+                                 */
+                                model: "maia3-5m" | "maia3-23m" | "maia3-79m";
+                                /**
+                                 * @default resist
+                                 * @enum {string}
+                                 */
+                                opponent: "stockfish" | "maia" | "resist";
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            };
+                            /**
+                             * Pending
+                             * @default false
+                             */
+                            pending: boolean;
+                            /**
+                             * Rating
+                             * @default null
+                             */
+                            rating: number | null;
+                            /**
+                             * Result
+                             * @default
+                             */
+                            result: string;
+                            /**
+                             * Revealed
+                             * @default false
+                             */
+                            revealed: boolean;
+                            /**
+                             * Saved
+                             * Format: uuid
+                             * @default null
+                             */
+                            saved: string | null;
+                            /** Snapshot */
+                            source: {
+                                /**
+                                 * Bookmark
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                bookmark: string | null;
+                                /**
+                                 * Course
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                course: string | null;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Game
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                game: string | null;
+                                /**
+                                 * History
+                                 * @default []
+                                 */
+                                history: string[];
+                                /** @enum {string} */
+                                kind: "game" | "book" | "bookmark" | "fen" | "engine" | "public";
+                                /**
+                                 * Lines
+                                 * @default []
+                                 */
+                                lines: string[][];
+                                /**
+                                 * Link
+                                 * @default
+                                 */
+                                link: string;
+                                /**
+                                 * Module
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                module: string | null;
+                                /**
+                                 * Node
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                node: string | null;
+                                /**
+                                 * Note
+                                 * @default
+                                 */
+                                note: string;
+                                /**
+                                 * Occurrence
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                occurrence: string | null;
+                                /**
+                                 * Original
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                original: string | null;
+                                /**
+                                 * Pages
+                                 * @default []
+                                 */
+                                pages: string[];
+                                /**
+                                 * Prompt
+                                 * @default
+                                 */
+                                prompt: string;
+                                /**
+                                 * Puzzle
+                                 * @default
+                                 */
+                                puzzle: string;
+                                /**
+                                 * Rating
+                                 * @default null
+                                 */
+                                rating: number | null;
+                                /** Root */
+                                root: string;
+                                /**
+                                 * San
+                                 * @default
+                                 */
+                                san: string;
+                                /**
+                                 * Tags
+                                 * @default
+                                 */
+                                tags: string;
+                                /** Title */
+                                title: string;
+                            };
+                            /**
+                             * Standard
+                             * @default false
+                             */
+                            standard: boolean;
+                            /**
+                             * Steps
+                             * @default []
+                             */
+                            steps: {
+                                /** By */
+                                by: string;
+                                /**
+                                 * Error
+                                 * @default
+                                 */
+                                error: string;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Notice
+                                 * @default
+                                 */
+                                notice: string;
+                                /**
+                                 * Risks
+                                 * @default {}
+                                 */
+                                risks: {
+                                    [key: string]: number;
+                                };
+                                /** San */
+                                san: string;
+                                /** Uci */
+                                uci: string;
+                                /** Judgement */
+                                verdict: {
+                                    /**
+                                     * Claim
+                                     * @default false
+                                     */
+                                    claim: boolean;
+                                    /**
+                                     * Estimated
+                                     * @default false
+                                     */
+                                    estimated: boolean;
+                                    /**
+                                     * Source
+                                     * @default 未知
+                                     */
+                                    source: string;
+                                    /**
+                                     * Value
+                                     * @default null
+                                     */
+                                    value: number | null;
+                                };
+                            }[];
+                        };
+                        /**
+                         * Updated At
+                         * Format: date-time
+                         */
+                        updated_at: string;
+                        /** Version */
+                        version: number;
+                    };
+                };
+            };
+        };
+    };
+    importTrainingRows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Limit
+                     * @default 100
+                     */
+                    limit?: number;
+                    /**
+                     * Maximum
+                     * @default 5000
+                     */
+                    maximum?: number;
+                    /**
+                     * Minimum
+                     * @default 0
+                     */
+                    minimum?: number;
+                    /** Rows */
+                    rows: string[];
+                    /**
+                     * Theme
+                     * @default
+                     */
+                    theme?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Added */
+                        added: number;
+                        /** Errors */
+                        errors: number;
+                        /** Skipped */
+                        skipped: number;
+                    };
+                };
+            };
+        };
+    };
+    listTrainingItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Cards */
+                        cards: {
+                            /**
+                             * Due
+                             * Format: date-time
+                             */
+                            due: string;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /**
+                             * Item Id
+                             * Format: uuid
+                             */
+                            item_id: string;
+                            /** Options */
+                            options: {
+                                /**
+                                 * Budget
+                                 * @default 1800
+                                 */
+                                budget: number;
+                                /**
+                                 * Elo
+                                 * @default 1500
+                                 */
+                                elo: number;
+                                /**
+                                 * Feedback
+                                 * @default instant
+                                 * @enum {string}
+                                 */
+                                feedback: "instant" | "later";
+                                /**
+                                 * @default free
+                                 * @enum {string}
+                                 */
+                                goal: "win" | "draw" | "free";
+                                /**
+                                 * Mode
+                                 * @default play
+                                 * @enum {string}
+                                 */
+                                mode: "line" | "play";
+                                /**
+                                 * @default maia3-5m
+                                 * @enum {string}
+                                 */
+                                model: "maia3-5m" | "maia3-23m" | "maia3-79m";
+                                /**
+                                 * @default resist
+                                 * @enum {string}
+                                 */
+                                opponent: "stockfish" | "maia" | "resist";
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            };
+                        }[];
+                        /** Due */
+                        due: number;
+                        /** Items */
+                        items: {
+                            /** Collected */
+                            collected: boolean;
+                            /** Finding */
+                            finding: {
+                                /** After */
+                                after: number;
+                                /** Before */
+                                before: number;
+                                /** Clock */
+                                clock: string;
+                                /** Estimated */
+                                estimated: boolean;
+                                /** Ply */
+                                ply: number;
+                                /** Result */
+                                result: string;
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            } | null;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /** Snapshot */
+                            source: {
+                                /**
+                                 * Bookmark
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                bookmark: string | null;
+                                /**
+                                 * Course
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                course: string | null;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Game
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                game: string | null;
+                                /**
+                                 * History
+                                 * @default []
+                                 */
+                                history: string[];
+                                /** @enum {string} */
+                                kind: "game" | "book" | "bookmark" | "fen" | "engine" | "public";
+                                /**
+                                 * Lines
+                                 * @default []
+                                 */
+                                lines: string[][];
+                                /**
+                                 * Link
+                                 * @default
+                                 */
+                                link: string;
+                                /**
+                                 * Module
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                module: string | null;
+                                /**
+                                 * Node
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                node: string | null;
+                                /**
+                                 * Note
+                                 * @default
+                                 */
+                                note: string;
+                                /**
+                                 * Occurrence
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                occurrence: string | null;
+                                /**
+                                 * Original
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                original: string | null;
+                                /**
+                                 * Pages
+                                 * @default []
+                                 */
+                                pages: string[];
+                                /**
+                                 * Prompt
+                                 * @default
+                                 */
+                                prompt: string;
+                                /**
+                                 * Puzzle
+                                 * @default
+                                 */
+                                puzzle: string;
+                                /**
+                                 * Rating
+                                 * @default null
+                                 */
+                                rating: number | null;
+                                /** Root */
+                                root: string;
+                                /**
+                                 * San
+                                 * @default
+                                 */
+                                san: string;
+                                /**
+                                 * Tags
+                                 * @default
+                                 */
+                                tags: string;
+                                /** Title */
+                                title: string;
+                            };
+                        }[];
+                        /** Ongoing */
+                        ongoing: {
+                            /** Fen */
+                            fen: string;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /** Moves */
+                            moves: number;
+                            /** Rating */
+                            rating: number | null;
+                            /** Result */
+                            result: string;
+                            /** Title */
+                            title: string;
+                            /**
+                             * Updated At
+                             * Format: date-time
+                             */
+                            updated_at: string;
+                        }[];
+                        /** Total */
+                        total: number;
+                    };
+                };
+            };
+        };
+    };
+    createTrainingItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Before
+                     * @default false
+                     */
+                    before?: boolean;
+                    /**
+                     * Fen
+                     * @default
+                     */
+                    fen?: string;
+                    /**
+                     * Kind
+                     * @enum {string}
+                     */
+                    kind: "game" | "book" | "bookmark" | "fen" | "engine";
+                    /**
+                     * Ref
+                     * Format: uuid
+                     * @default null
+                     */
+                    ref?: string | null;
+                    /**
+                     * Tags
+                     * @default
+                     */
+                    tags?: string;
+                    /**
+                     * Title
+                     * @default
+                     */
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Collected */
+                        collected: boolean;
+                        /** Finding */
+                        finding: {
+                            /** After */
+                            after: number;
+                            /** Before */
+                            before: number;
+                            /** Clock */
+                            clock: string;
+                            /** Estimated */
+                            estimated: boolean;
+                            /** Ply */
+                            ply: number;
+                            /** Result */
+                            result: string;
+                            /** @enum {string} */
+                            side: "w" | "b";
+                        } | null;
+                        /**
+                         * Id
+                         * Format: uuid
+                         */
+                        id: string;
+                        /** Snapshot */
+                        source: {
+                            /**
+                             * Bookmark
+                             * Format: uuid
+                             * @default null
+                             */
+                            bookmark: string | null;
+                            /**
+                             * Course
+                             * Format: uuid
+                             * @default null
+                             */
+                            course: string | null;
+                            /** Fen */
+                            fen: string;
+                            /**
+                             * Game
+                             * Format: uuid
+                             * @default null
+                             */
+                            game: string | null;
+                            /**
+                             * History
+                             * @default []
+                             */
+                            history: string[];
+                            /** @enum {string} */
+                            kind: "game" | "book" | "bookmark" | "fen" | "engine" | "public";
+                            /**
+                             * Lines
+                             * @default []
+                             */
+                            lines: string[][];
+                            /**
+                             * Link
+                             * @default
+                             */
+                            link: string;
+                            /**
+                             * Module
+                             * Format: uuid
+                             * @default null
+                             */
+                            module: string | null;
+                            /**
+                             * Node
+                             * Format: uuid
+                             * @default null
+                             */
+                            node: string | null;
+                            /**
+                             * Note
+                             * @default
+                             */
+                            note: string;
+                            /**
+                             * Occurrence
+                             * Format: uuid
+                             * @default null
+                             */
+                            occurrence: string | null;
+                            /**
+                             * Original
+                             * Format: uuid
+                             * @default null
+                             */
+                            original: string | null;
+                            /**
+                             * Pages
+                             * @default []
+                             */
+                            pages: string[];
+                            /**
+                             * Prompt
+                             * @default
+                             */
+                            prompt: string;
+                            /**
+                             * Puzzle
+                             * @default
+                             */
+                            puzzle: string;
+                            /**
+                             * Rating
+                             * @default null
+                             */
+                            rating: number | null;
+                            /** Root */
+                            root: string;
+                            /**
+                             * San
+                             * @default
+                             */
+                            san: string;
+                            /**
+                             * Tags
+                             * @default
+                             */
+                            tags: string;
+                            /** Title */
+                            title: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getTrainingItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Available */
+                        available: boolean;
+                        /** Cards */
+                        cards: {
+                            /**
+                             * Due
+                             * Format: date-time
+                             */
+                            due: string;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /**
+                             * Item Id
+                             * Format: uuid
+                             */
+                            item_id: string;
+                            /** Options */
+                            options: {
+                                /**
+                                 * Budget
+                                 * @default 1800
+                                 */
+                                budget: number;
+                                /**
+                                 * Elo
+                                 * @default 1500
+                                 */
+                                elo: number;
+                                /**
+                                 * Feedback
+                                 * @default instant
+                                 * @enum {string}
+                                 */
+                                feedback: "instant" | "later";
+                                /**
+                                 * @default free
+                                 * @enum {string}
+                                 */
+                                goal: "win" | "draw" | "free";
+                                /**
+                                 * Mode
+                                 * @default play
+                                 * @enum {string}
+                                 */
+                                mode: "line" | "play";
+                                /**
+                                 * @default maia3-5m
+                                 * @enum {string}
+                                 */
+                                model: "maia3-5m" | "maia3-23m" | "maia3-79m";
+                                /**
+                                 * @default resist
+                                 * @enum {string}
+                                 */
+                                opponent: "stockfish" | "maia" | "resist";
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            };
+                        }[];
+                        /** History */
+                        history: {
+                            /** Fen */
+                            fen: string;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /** Moves */
+                            moves: number;
+                            /** Rating */
+                            rating: number | null;
+                            /** Result */
+                            result: string;
+                            /** Title */
+                            title: string;
+                            /**
+                             * Updated At
+                             * Format: date-time
+                             */
+                            updated_at: string;
+                        }[];
+                        /** Item */
+                        item: {
+                            /** Collected */
+                            collected: boolean;
+                            /** Finding */
+                            finding: {
+                                /** After */
+                                after: number;
+                                /** Before */
+                                before: number;
+                                /** Clock */
+                                clock: string;
+                                /** Estimated */
+                                estimated: boolean;
+                                /** Ply */
+                                ply: number;
+                                /** Result */
+                                result: string;
+                                /** @enum {string} */
+                                side: "w" | "b";
+                            } | null;
+                            /**
+                             * Id
+                             * Format: uuid
+                             */
+                            id: string;
+                            /** Snapshot */
+                            source: {
+                                /**
+                                 * Bookmark
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                bookmark: string | null;
+                                /**
+                                 * Course
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                course: string | null;
+                                /** Fen */
+                                fen: string;
+                                /**
+                                 * Game
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                game: string | null;
+                                /**
+                                 * History
+                                 * @default []
+                                 */
+                                history: string[];
+                                /** @enum {string} */
+                                kind: "game" | "book" | "bookmark" | "fen" | "engine" | "public";
+                                /**
+                                 * Lines
+                                 * @default []
+                                 */
+                                lines: string[][];
+                                /**
+                                 * Link
+                                 * @default
+                                 */
+                                link: string;
+                                /**
+                                 * Module
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                module: string | null;
+                                /**
+                                 * Node
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                node: string | null;
+                                /**
+                                 * Note
+                                 * @default
+                                 */
+                                note: string;
+                                /**
+                                 * Occurrence
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                occurrence: string | null;
+                                /**
+                                 * Original
+                                 * Format: uuid
+                                 * @default null
+                                 */
+                                original: string | null;
+                                /**
+                                 * Pages
+                                 * @default []
+                                 */
+                                pages: string[];
+                                /**
+                                 * Prompt
+                                 * @default
+                                 */
+                                prompt: string;
+                                /**
+                                 * Puzzle
+                                 * @default
+                                 */
+                                puzzle: string;
+                                /**
+                                 * Rating
+                                 * @default null
+                                 */
+                                rating: number | null;
+                                /** Root */
+                                root: string;
+                                /**
+                                 * San
+                                 * @default
+                                 */
+                                san: string;
+                                /**
+                                 * Tags
+                                 * @default
+                                 */
+                                tags: string;
+                                /** Title */
+                                title: string;
+                            };
+                        };
+                        /** Judgement */
+                        verdict: {
+                            /**
+                             * Claim
+                             * @default false
+                             */
+                            claim: boolean;
+                            /**
+                             * Estimated
+                             * @default false
+                             */
+                            estimated: boolean;
+                            /**
+                             * Source
+                             * @default 未知
+                             */
+                            source: string;
+                            /**
+                             * Value
+                             * @default null
+                             */
+                            value: number | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    prepareTraining: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Action
+                     * @enum {string}
+                     */
+                    action: "start" | "enroll" | "collect";
+                    /**
+                     * Attempt Id
+                     * Format: uuid
+                     * @default null
+                     */
+                    attempt_id?: string | null;
+                    /**
+                     * Item Id
+                     * Format: uuid
+                     */
+                    item_id: string;
+                    /** Options */
+                    options: {
+                        /**
+                         * Budget
+                         * @default 1800
+                         */
+                        budget?: number;
+                        /**
+                         * Elo
+                         * @default 1500
+                         */
+                        elo?: number;
+                        /**
+                         * Feedback
+                         * @default instant
+                         * @enum {string}
+                         */
+                        feedback?: "instant" | "later";
+                        /**
+                         * @default free
+                         * @enum {string}
+                         */
+                        goal?: "win" | "draw" | "free";
+                        /**
+                         * Mode
+                         * @default play
+                         * @enum {string}
+                         */
+                        mode?: "line" | "play";
+                        /**
+                         * @default maia3-5m
+                         * @enum {string}
+                         */
+                        model?: "maia3-5m" | "maia3-23m" | "maia3-79m";
+                        /**
+                         * @default resist
+                         * @enum {string}
+                         */
+                        opponent?: "stockfish" | "maia" | "resist";
+                        /** @enum {string} */
+                        side: "w" | "b";
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Attempt Id
+                         * Format: uuid
+                         * @default null
+                         */
+                        attempt_id: string | null;
+                        /**
+                         * Due
+                         * Format: date-time
+                         * @default null
+                         */
+                        due: string | null;
+                    };
+                };
+            };
+        };
+    };
+    getTrainingResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Models */
+                        models: string[];
+                        /** Progress */
+                        scan: {
+                            /**
+                             * Error
+                             * @default
+                             */
+                            error: string;
+                            /**
+                             * Found
+                             * @default 0
+                             */
+                            found: number;
+                            /**
+                             * Positions
+                             * @default 0
+                             */
+                            positions: number;
+                            /**
+                             * Scanned
+                             * @default 0
+                             */
+                            scanned: number;
+                            /**
+                             * Status
+                             * @default
+                             */
+                            status: string;
+                            /**
+                             * Total
+                             * @default 0
+                             */
+                            total: number;
+                            /**
+                             * Unidentified
+                             * @default 0
+                             */
+                            unidentified: number;
+                            /**
+                             * Unknown
+                             * @default 0
+                             */
+                            unknown: number;
+                        };
+                        /** Preferences */
+                        settings: {
+                            /**
+                             * Incremental
+                             * @default true
+                             */
+                            incremental: boolean;
+                            /**
+                             * Online
+                             * @default false
+                             */
+                            online: boolean;
+                            /**
+                             * ScanFilter
+                             * @default {
+                             *       "clock": "",
+                             *       "end": null,
+                             *       "estimate": false,
+                             *       "platform": "",
+                             *       "side": "auto",
+                             *       "start": null,
+                             *       "username": ""
+                             *     }
+                             */
+                            profile: {
+                                /**
+                                 * Clock
+                                 * @default
+                                 */
+                                clock: string;
+                                /**
+                                 * End
+                                 * Format: date
+                                 * @default null
+                                 */
+                                end: string | null;
+                                /**
+                                 * Estimate
+                                 * @default false
+                                 */
+                                estimate: boolean;
+                                /**
+                                 * Platform
+                                 * @default
+                                 */
+                                platform: string;
+                                /**
+                                 * Side
+                                 * @default auto
+                                 * @enum {string}
+                                 */
+                                side: "w" | "b" | "auto";
+                                /**
+                                 * Start
+                                 * Format: date
+                                 * @default null
+                                 */
+                                start: string | null;
+                                /**
+                                 * Username
+                                 * @default
+                                 */
+                                username: string;
+                            };
+                            /**
+                             * Version
+                             * @default 0
+                             */
+                            version: number;
+                        };
+                        /** Stockfish */
+                        stockfish: boolean;
+                        /** Tables */
+                        tables: number;
+                    };
+                };
+            };
+        };
+    };
+    startTrainingScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Clock
+                     * @default
+                     */
+                    clock?: string;
+                    /**
+                     * End
+                     * Format: date
+                     * @default null
+                     */
+                    end?: string | null;
+                    /**
+                     * Estimate
+                     * @default false
+                     */
+                    estimate?: boolean;
+                    /**
+                     * Platform
+                     * @default
+                     */
+                    platform?: string;
+                    /**
+                     * Side
+                     * @default auto
+                     * @enum {string}
+                     */
+                    side?: "w" | "b" | "auto";
+                    /**
+                     * Start
+                     * Format: date
+                     * @default null
+                     */
+                    start?: string | null;
+                    /**
+                     * Username
+                     * @default
+                     */
+                    username?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Error
+                         * @default
+                         */
+                        error: string;
+                        /**
+                         * Found
+                         * @default 0
+                         */
+                        found: number;
+                        /**
+                         * Positions
+                         * @default 0
+                         */
+                        positions: number;
+                        /**
+                         * Scanned
+                         * @default 0
+                         */
+                        scanned: number;
+                        /**
+                         * Status
+                         * @default
+                         */
+                        status: string;
+                        /**
+                         * Total
+                         * @default 0
+                         */
+                        total: number;
+                        /**
+                         * Unidentified
+                         * @default 0
+                         */
+                        unidentified: number;
+                        /**
+                         * Unknown
+                         * @default 0
+                         */
+                        unknown: number;
+                    };
+                };
+            };
+        };
+    };
+    saveTrainingPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Incremental
+                     * @default true
+                     */
+                    incremental?: boolean;
+                    /**
+                     * Online
+                     * @default false
+                     */
+                    online?: boolean;
+                    /**
+                     * ScanFilter
+                     * @default {
+                     *       "clock": "",
+                     *       "end": null,
+                     *       "estimate": false,
+                     *       "platform": "",
+                     *       "side": "auto",
+                     *       "start": null,
+                     *       "username": ""
+                     *     }
+                     */
+                    profile?: {
+                        /**
+                         * Clock
+                         * @default
+                         */
+                        clock?: string;
+                        /**
+                         * End
+                         * Format: date
+                         * @default null
+                         */
+                        end?: string | null;
+                        /**
+                         * Estimate
+                         * @default false
+                         */
+                        estimate?: boolean;
+                        /**
+                         * Platform
+                         * @default
+                         */
+                        platform?: string;
+                        /**
+                         * Side
+                         * @default auto
+                         * @enum {string}
+                         */
+                        side?: "w" | "b" | "auto";
+                        /**
+                         * Start
+                         * Format: date
+                         * @default null
+                         */
+                        start?: string | null;
+                        /**
+                         * Username
+                         * @default
+                         */
+                        username?: string;
+                    };
+                    /**
+                     * Version
+                     * @default 0
+                     */
+                    version?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Incremental
+                         * @default true
+                         */
+                        incremental: boolean;
+                        /**
+                         * Online
+                         * @default false
+                         */
+                        online: boolean;
+                        /**
+                         * ScanFilter
+                         * @default {
+                         *       "clock": "",
+                         *       "end": null,
+                         *       "estimate": false,
+                         *       "platform": "",
+                         *       "side": "auto",
+                         *       "start": null,
+                         *       "username": ""
+                         *     }
+                         */
+                        profile: {
+                            /**
+                             * Clock
+                             * @default
+                             */
+                            clock: string;
+                            /**
+                             * End
+                             * Format: date
+                             * @default null
+                             */
+                            end: string | null;
+                            /**
+                             * Estimate
+                             * @default false
+                             */
+                            estimate: boolean;
+                            /**
+                             * Platform
+                             * @default
+                             */
+                            platform: string;
+                            /**
+                             * Side
+                             * @default auto
+                             * @enum {string}
+                             */
+                            side: "w" | "b" | "auto";
+                            /**
+                             * Start
+                             * Format: date
+                             * @default null
+                             */
+                            start: string | null;
+                            /**
+                             * Username
+                             * @default
+                             */
+                            username: string;
+                        };
+                        /**
+                         * Version
+                         * @default 0
+                         */
+                        version: number;
                     };
                 };
             };

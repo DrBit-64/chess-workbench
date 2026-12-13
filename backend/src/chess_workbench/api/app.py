@@ -24,6 +24,7 @@ from chess_workbench.api.pdf import pdf_blueprint
 from chess_workbench.api.personal_bookmarks import personal_bookmarks_bp
 from chess_workbench.api.personal_games import personal_games_blueprint
 from chess_workbench.api.pgn import pgn_blueprint
+from chess_workbench.api.training import training
 from chess_workbench.config import Settings
 from chess_workbench.services import ServiceError
 from chess_workbench.services.engine import process_analysis_job
@@ -32,12 +33,15 @@ from chess_workbench.services.pdf_extraction import process_pdf_extraction_job
 from chess_workbench.services.pdf_incremental_extraction import (
     process_pdf_incremental_extraction_job,
 )
+from chess_workbench.services.training.opponent import Trainer
+from chess_workbench.services.training.scanner import scan_handler
 from chess_workbench.services.worker import JobHandler, SqlWorker
 from chess_workbench.store.database import Database
 
 
 @dataclass
 class AppContext:
+    trainer: Trainer
     settings: Settings
     database: Database
     pgn_import_lock: asyncio.Lock
@@ -57,6 +61,7 @@ def create_app(settings: Settings | None = None) -> ChessWorkbenchApp:
     app = Sanic(
         resolved_settings.service_name,
         ctx=AppContext(
+            trainer=Trainer(resolved_settings),
             settings=resolved_settings,
             database=Database(resolved_settings.database_url),
             pgn_import_lock=asyncio.Lock(),
@@ -102,6 +107,7 @@ def create_app(settings: Settings | None = None) -> ChessWorkbenchApp:
     app.blueprint(lichess_blueprint)
     app.blueprint(pdf_blueprint)
     app.blueprint(engine_blueprint)
+    app.blueprint(training)
 
     @app.before_server_start
     async def start_worker(starting_app: ChessWorkbenchApp) -> None:
@@ -140,6 +146,14 @@ def create_app(settings: Settings | None = None) -> ChessWorkbenchApp:
             )
             for slot in range(settings.pdf_worker_concurrency)
         ]
+        workers.append(
+            SqlWorker(
+                starting_app.ctx.database,
+                settings,
+                worker_id=f"api-{process_id}-practice",
+                handlers={"endgame_scan": scan_handler(starting_app.ctx.trainer)},
+            )
+        )
         if settings.stockfish_path.is_file():
             workers.append(
                 SqlWorker(
@@ -161,6 +175,7 @@ def create_app(settings: Settings | None = None) -> ChessWorkbenchApp:
             stopping_app.ctx.worker_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await stopping_app.ctx.worker_task
+        await stopping_app.ctx.trainer.model.close()
         await stopping_app.ctx.database.close()
 
     return app

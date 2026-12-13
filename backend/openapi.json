@@ -47880,6 +47880,3156 @@
           "engine"
         ]
       }
+    },
+    "/api/training/attempts/{key}": {
+      "get": {
+        "operationId": "getTrainingAttempt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "title": "Available",
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "title": "Id",
+                      "type": "string"
+                    },
+                    "item_id": {
+                      "format": "uuid",
+                      "title": "Item Id",
+                      "type": "string"
+                    },
+                    "source_version": {
+                      "nullable": true,
+                      "title": "Source Version",
+                      "type": "integer"
+                    },
+                    "state": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assisted": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "Assisted",
+                          "type": "array"
+                        },
+                        "discarded": {
+                          "default": [],
+                          "items": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "by": {
+                                  "title": "By",
+                                  "type": "string"
+                                },
+                                "error": {
+                                  "default": "",
+                                  "title": "Error",
+                                  "type": "string"
+                                },
+                                "fen": {
+                                  "title": "Fen",
+                                  "type": "string"
+                                },
+                                "notice": {
+                                  "default": "",
+                                  "title": "Notice",
+                                  "type": "string"
+                                },
+                                "risks": {
+                                  "additionalProperties": {
+                                    "type": "number"
+                                  },
+                                  "default": {},
+                                  "title": "Risks",
+                                  "type": "object"
+                                },
+                                "san": {
+                                  "title": "San",
+                                  "type": "string"
+                                },
+                                "uci": {
+                                  "title": "Uci",
+                                  "type": "string"
+                                },
+                                "verdict": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "claim": {
+                                      "default": false,
+                                      "title": "Claim",
+                                      "type": "boolean"
+                                    },
+                                    "estimated": {
+                                      "default": false,
+                                      "title": "Estimated",
+                                      "type": "boolean"
+                                    },
+                                    "source": {
+                                      "default": "未知",
+                                      "title": "Source",
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Value",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "title": "Judgement",
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "uci",
+                                "san",
+                                "fen",
+                                "verdict",
+                                "by"
+                              ],
+                              "title": "Step",
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "title": "Discarded",
+                          "type": "array"
+                        },
+                        "errors": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "fen": {
+                                "title": "Fen",
+                                "type": "string"
+                              },
+                              "ply": {
+                                "title": "Ply",
+                                "type": "integer"
+                              },
+                              "reason": {
+                                "title": "Reason",
+                                "type": "string"
+                              },
+                              "san": {
+                                "title": "San",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "ply",
+                              "san",
+                              "fen",
+                              "reason"
+                            ],
+                            "title": "Mistake",
+                            "type": "object"
+                          },
+                          "title": "Errors",
+                          "type": "array"
+                        },
+                        "hint": {
+                          "default": "",
+                          "title": "Hint",
+                          "type": "string"
+                        },
+                        "initial": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "claim": {
+                              "default": false,
+                              "title": "Claim",
+                              "type": "boolean"
+                            },
+                            "estimated": {
+                              "default": false,
+                              "title": "Estimated",
+                              "type": "boolean"
+                            },
+                            "source": {
+                              "default": "未知",
+                              "title": "Source",
+                              "type": "string"
+                            },
+                            "value": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Value",
+                              "type": "integer"
+                            }
+                          },
+                          "title": "Judgement",
+                          "type": "object"
+                        },
+                        "next_due": {
+                          "default": null,
+                          "format": "date-time",
+                          "nullable": true,
+                          "title": "Next Due",
+                          "type": "string"
+                        },
+                        "options": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "budget": {
+                              "default": 1800,
+                              "maximum": 10000,
+                              "minimum": 300,
+                              "title": "Budget",
+                              "type": "integer"
+                            },
+                            "elo": {
+                              "default": 1500,
+                              "maximum": 3000,
+                              "minimum": 400,
+                              "title": "Elo",
+                              "type": "integer"
+                            },
+                            "feedback": {
+                              "default": "instant",
+                              "enum": [
+                                "instant",
+                                "later"
+                              ],
+                              "title": "Feedback",
+                              "type": "string"
+                            },
+                            "goal": {
+                              "default": "free",
+                              "enum": [
+                                "win",
+                                "draw",
+                                "free"
+                              ],
+                              "type": "string"
+                            },
+                            "mode": {
+                              "default": "play",
+                              "enum": [
+                                "line",
+                                "play"
+                              ],
+                              "title": "Mode",
+                              "type": "string"
+                            },
+                            "model": {
+                              "default": "maia3-5m",
+                              "enum": [
+                                "maia3-5m",
+                                "maia3-23m",
+                                "maia3-79m"
+                              ],
+                              "type": "string"
+                            },
+                            "opponent": {
+                              "default": "resist",
+                              "enum": [
+                                "stockfish",
+                                "maia",
+                                "resist"
+                              ],
+                              "type": "string"
+                            },
+                            "side": {
+                              "enum": [
+                                "w",
+                                "b"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "side"
+                          ],
+                          "title": "Options",
+                          "type": "object"
+                        },
+                        "pending": {
+                          "default": false,
+                          "title": "Pending",
+                          "type": "boolean"
+                        },
+                        "rating": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Rating",
+                          "type": "integer"
+                        },
+                        "result": {
+                          "default": "",
+                          "title": "Result",
+                          "type": "string"
+                        },
+                        "revealed": {
+                          "default": false,
+                          "title": "Revealed",
+                          "type": "boolean"
+                        },
+                        "saved": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Saved",
+                          "type": "string"
+                        },
+                        "source": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "bookmark": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Bookmark",
+                              "type": "string"
+                            },
+                            "course": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Course",
+                              "type": "string"
+                            },
+                            "fen": {
+                              "title": "Fen",
+                              "type": "string"
+                            },
+                            "game": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Game",
+                              "type": "string"
+                            },
+                            "history": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "History",
+                              "type": "array"
+                            },
+                            "kind": {
+                              "enum": [
+                                "game",
+                                "book",
+                                "bookmark",
+                                "fen",
+                                "engine",
+                                "public"
+                              ],
+                              "type": "string"
+                            },
+                            "lines": {
+                              "default": [],
+                              "items": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "title": "Lines",
+                              "type": "array"
+                            },
+                            "link": {
+                              "default": "",
+                              "title": "Link",
+                              "type": "string"
+                            },
+                            "module": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Module",
+                              "type": "string"
+                            },
+                            "node": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Node",
+                              "type": "string"
+                            },
+                            "note": {
+                              "default": "",
+                              "title": "Note",
+                              "type": "string"
+                            },
+                            "occurrence": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Occurrence",
+                              "type": "string"
+                            },
+                            "original": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Original",
+                              "type": "string"
+                            },
+                            "pages": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "Pages",
+                              "type": "array"
+                            },
+                            "prompt": {
+                              "default": "",
+                              "title": "Prompt",
+                              "type": "string"
+                            },
+                            "puzzle": {
+                              "default": "",
+                              "title": "Puzzle",
+                              "type": "string"
+                            },
+                            "rating": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Rating",
+                              "type": "integer"
+                            },
+                            "root": {
+                              "title": "Root",
+                              "type": "string"
+                            },
+                            "san": {
+                              "default": "",
+                              "title": "San",
+                              "type": "string"
+                            },
+                            "tags": {
+                              "default": "",
+                              "title": "Tags",
+                              "type": "string"
+                            },
+                            "title": {
+                              "title": "Title",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "title",
+                            "fen",
+                            "root"
+                          ],
+                          "title": "Snapshot",
+                          "type": "object"
+                        },
+                        "standard": {
+                          "default": false,
+                          "title": "Standard",
+                          "type": "boolean"
+                        },
+                        "steps": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "by": {
+                                "title": "By",
+                                "type": "string"
+                              },
+                              "error": {
+                                "default": "",
+                                "title": "Error",
+                                "type": "string"
+                              },
+                              "fen": {
+                                "title": "Fen",
+                                "type": "string"
+                              },
+                              "notice": {
+                                "default": "",
+                                "title": "Notice",
+                                "type": "string"
+                              },
+                              "risks": {
+                                "additionalProperties": {
+                                  "type": "number"
+                                },
+                                "default": {},
+                                "title": "Risks",
+                                "type": "object"
+                              },
+                              "san": {
+                                "title": "San",
+                                "type": "string"
+                              },
+                              "uci": {
+                                "title": "Uci",
+                                "type": "string"
+                              },
+                              "verdict": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "claim": {
+                                    "default": false,
+                                    "title": "Claim",
+                                    "type": "boolean"
+                                  },
+                                  "estimated": {
+                                    "default": false,
+                                    "title": "Estimated",
+                                    "type": "boolean"
+                                  },
+                                  "source": {
+                                    "default": "未知",
+                                    "title": "Source",
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Value",
+                                    "type": "integer"
+                                  }
+                                },
+                                "title": "Judgement",
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "uci",
+                              "san",
+                              "fen",
+                              "verdict",
+                              "by"
+                            ],
+                            "title": "Step",
+                            "type": "object"
+                          },
+                          "title": "Steps",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "options",
+                        "initial"
+                      ],
+                      "title": "Run",
+                      "type": "object"
+                    },
+                    "updated_at": {
+                      "format": "date-time",
+                      "title": "Updated At",
+                      "type": "string"
+                    },
+                    "version": {
+                      "title": "Version",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "item_id",
+                    "state",
+                    "updated_at",
+                    "available",
+                    "source_version"
+                  ],
+                  "title": "Attempt",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Read Attempt",
+        "tags": [
+          "training"
+        ]
+      },
+      "post": {
+        "operationId": "advanceTraining",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "move",
+                      "reply",
+                      "undo",
+                      "retry",
+                      "continue",
+                      "hint",
+                      "source",
+                      "finish",
+                      "claim",
+                      "grade",
+                      "save",
+                      "standard"
+                    ],
+                    "title": "Action",
+                    "type": "string"
+                  },
+                  "expected_version": {
+                    "minimum": 1,
+                    "title": "Expected Version",
+                    "type": "integer"
+                  },
+                  "rating": {
+                    "default": null,
+                    "maximum": 4,
+                    "minimum": 1,
+                    "nullable": true,
+                    "title": "Rating",
+                    "type": "integer"
+                  },
+                  "source_version": {
+                    "default": null,
+                    "nullable": true,
+                    "title": "Source Version",
+                    "type": "integer"
+                  },
+                  "uci": {
+                    "default": null,
+                    "nullable": true,
+                    "pattern": "^[a-h][1-8][a-h][1-8][qrbn]?$",
+                    "title": "Uci",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expected_version",
+                  "action"
+                ],
+                "title": "Command",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "title": "Available",
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "title": "Id",
+                      "type": "string"
+                    },
+                    "item_id": {
+                      "format": "uuid",
+                      "title": "Item Id",
+                      "type": "string"
+                    },
+                    "source_version": {
+                      "nullable": true,
+                      "title": "Source Version",
+                      "type": "integer"
+                    },
+                    "state": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "assisted": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "Assisted",
+                          "type": "array"
+                        },
+                        "discarded": {
+                          "default": [],
+                          "items": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "by": {
+                                  "title": "By",
+                                  "type": "string"
+                                },
+                                "error": {
+                                  "default": "",
+                                  "title": "Error",
+                                  "type": "string"
+                                },
+                                "fen": {
+                                  "title": "Fen",
+                                  "type": "string"
+                                },
+                                "notice": {
+                                  "default": "",
+                                  "title": "Notice",
+                                  "type": "string"
+                                },
+                                "risks": {
+                                  "additionalProperties": {
+                                    "type": "number"
+                                  },
+                                  "default": {},
+                                  "title": "Risks",
+                                  "type": "object"
+                                },
+                                "san": {
+                                  "title": "San",
+                                  "type": "string"
+                                },
+                                "uci": {
+                                  "title": "Uci",
+                                  "type": "string"
+                                },
+                                "verdict": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "claim": {
+                                      "default": false,
+                                      "title": "Claim",
+                                      "type": "boolean"
+                                    },
+                                    "estimated": {
+                                      "default": false,
+                                      "title": "Estimated",
+                                      "type": "boolean"
+                                    },
+                                    "source": {
+                                      "default": "未知",
+                                      "title": "Source",
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Value",
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "title": "Judgement",
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "uci",
+                                "san",
+                                "fen",
+                                "verdict",
+                                "by"
+                              ],
+                              "title": "Step",
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "title": "Discarded",
+                          "type": "array"
+                        },
+                        "errors": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "fen": {
+                                "title": "Fen",
+                                "type": "string"
+                              },
+                              "ply": {
+                                "title": "Ply",
+                                "type": "integer"
+                              },
+                              "reason": {
+                                "title": "Reason",
+                                "type": "string"
+                              },
+                              "san": {
+                                "title": "San",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "ply",
+                              "san",
+                              "fen",
+                              "reason"
+                            ],
+                            "title": "Mistake",
+                            "type": "object"
+                          },
+                          "title": "Errors",
+                          "type": "array"
+                        },
+                        "hint": {
+                          "default": "",
+                          "title": "Hint",
+                          "type": "string"
+                        },
+                        "initial": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "claim": {
+                              "default": false,
+                              "title": "Claim",
+                              "type": "boolean"
+                            },
+                            "estimated": {
+                              "default": false,
+                              "title": "Estimated",
+                              "type": "boolean"
+                            },
+                            "source": {
+                              "default": "未知",
+                              "title": "Source",
+                              "type": "string"
+                            },
+                            "value": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Value",
+                              "type": "integer"
+                            }
+                          },
+                          "title": "Judgement",
+                          "type": "object"
+                        },
+                        "next_due": {
+                          "default": null,
+                          "format": "date-time",
+                          "nullable": true,
+                          "title": "Next Due",
+                          "type": "string"
+                        },
+                        "options": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "budget": {
+                              "default": 1800,
+                              "maximum": 10000,
+                              "minimum": 300,
+                              "title": "Budget",
+                              "type": "integer"
+                            },
+                            "elo": {
+                              "default": 1500,
+                              "maximum": 3000,
+                              "minimum": 400,
+                              "title": "Elo",
+                              "type": "integer"
+                            },
+                            "feedback": {
+                              "default": "instant",
+                              "enum": [
+                                "instant",
+                                "later"
+                              ],
+                              "title": "Feedback",
+                              "type": "string"
+                            },
+                            "goal": {
+                              "default": "free",
+                              "enum": [
+                                "win",
+                                "draw",
+                                "free"
+                              ],
+                              "type": "string"
+                            },
+                            "mode": {
+                              "default": "play",
+                              "enum": [
+                                "line",
+                                "play"
+                              ],
+                              "title": "Mode",
+                              "type": "string"
+                            },
+                            "model": {
+                              "default": "maia3-5m",
+                              "enum": [
+                                "maia3-5m",
+                                "maia3-23m",
+                                "maia3-79m"
+                              ],
+                              "type": "string"
+                            },
+                            "opponent": {
+                              "default": "resist",
+                              "enum": [
+                                "stockfish",
+                                "maia",
+                                "resist"
+                              ],
+                              "type": "string"
+                            },
+                            "side": {
+                              "enum": [
+                                "w",
+                                "b"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "side"
+                          ],
+                          "title": "Options",
+                          "type": "object"
+                        },
+                        "pending": {
+                          "default": false,
+                          "title": "Pending",
+                          "type": "boolean"
+                        },
+                        "rating": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Rating",
+                          "type": "integer"
+                        },
+                        "result": {
+                          "default": "",
+                          "title": "Result",
+                          "type": "string"
+                        },
+                        "revealed": {
+                          "default": false,
+                          "title": "Revealed",
+                          "type": "boolean"
+                        },
+                        "saved": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Saved",
+                          "type": "string"
+                        },
+                        "source": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "bookmark": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Bookmark",
+                              "type": "string"
+                            },
+                            "course": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Course",
+                              "type": "string"
+                            },
+                            "fen": {
+                              "title": "Fen",
+                              "type": "string"
+                            },
+                            "game": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Game",
+                              "type": "string"
+                            },
+                            "history": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "History",
+                              "type": "array"
+                            },
+                            "kind": {
+                              "enum": [
+                                "game",
+                                "book",
+                                "bookmark",
+                                "fen",
+                                "engine",
+                                "public"
+                              ],
+                              "type": "string"
+                            },
+                            "lines": {
+                              "default": [],
+                              "items": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "title": "Lines",
+                              "type": "array"
+                            },
+                            "link": {
+                              "default": "",
+                              "title": "Link",
+                              "type": "string"
+                            },
+                            "module": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Module",
+                              "type": "string"
+                            },
+                            "node": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Node",
+                              "type": "string"
+                            },
+                            "note": {
+                              "default": "",
+                              "title": "Note",
+                              "type": "string"
+                            },
+                            "occurrence": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Occurrence",
+                              "type": "string"
+                            },
+                            "original": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Original",
+                              "type": "string"
+                            },
+                            "pages": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "Pages",
+                              "type": "array"
+                            },
+                            "prompt": {
+                              "default": "",
+                              "title": "Prompt",
+                              "type": "string"
+                            },
+                            "puzzle": {
+                              "default": "",
+                              "title": "Puzzle",
+                              "type": "string"
+                            },
+                            "rating": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Rating",
+                              "type": "integer"
+                            },
+                            "root": {
+                              "title": "Root",
+                              "type": "string"
+                            },
+                            "san": {
+                              "default": "",
+                              "title": "San",
+                              "type": "string"
+                            },
+                            "tags": {
+                              "default": "",
+                              "title": "Tags",
+                              "type": "string"
+                            },
+                            "title": {
+                              "title": "Title",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "title",
+                            "fen",
+                            "root"
+                          ],
+                          "title": "Snapshot",
+                          "type": "object"
+                        },
+                        "standard": {
+                          "default": false,
+                          "title": "Standard",
+                          "type": "boolean"
+                        },
+                        "steps": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "by": {
+                                "title": "By",
+                                "type": "string"
+                              },
+                              "error": {
+                                "default": "",
+                                "title": "Error",
+                                "type": "string"
+                              },
+                              "fen": {
+                                "title": "Fen",
+                                "type": "string"
+                              },
+                              "notice": {
+                                "default": "",
+                                "title": "Notice",
+                                "type": "string"
+                              },
+                              "risks": {
+                                "additionalProperties": {
+                                  "type": "number"
+                                },
+                                "default": {},
+                                "title": "Risks",
+                                "type": "object"
+                              },
+                              "san": {
+                                "title": "San",
+                                "type": "string"
+                              },
+                              "uci": {
+                                "title": "Uci",
+                                "type": "string"
+                              },
+                              "verdict": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "claim": {
+                                    "default": false,
+                                    "title": "Claim",
+                                    "type": "boolean"
+                                  },
+                                  "estimated": {
+                                    "default": false,
+                                    "title": "Estimated",
+                                    "type": "boolean"
+                                  },
+                                  "source": {
+                                    "default": "未知",
+                                    "title": "Source",
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Value",
+                                    "type": "integer"
+                                  }
+                                },
+                                "title": "Judgement",
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "uci",
+                              "san",
+                              "fen",
+                              "verdict",
+                              "by"
+                            ],
+                            "title": "Step",
+                            "type": "object"
+                          },
+                          "title": "Steps",
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "options",
+                        "initial"
+                      ],
+                      "title": "Run",
+                      "type": "object"
+                    },
+                    "updated_at": {
+                      "format": "date-time",
+                      "title": "Updated At",
+                      "type": "string"
+                    },
+                    "version": {
+                      "title": "Version",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "item_id",
+                    "state",
+                    "updated_at",
+                    "available",
+                    "source_version"
+                  ],
+                  "title": "Attempt",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Play",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/import": {
+      "post": {
+        "operationId": "importTrainingRows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "limit": {
+                    "default": 100,
+                    "maximum": 10000,
+                    "minimum": 1,
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "maximum": {
+                    "default": 5000,
+                    "minimum": 0,
+                    "title": "Maximum",
+                    "type": "integer"
+                  },
+                  "minimum": {
+                    "default": 0,
+                    "minimum": 0,
+                    "title": "Minimum",
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 256,
+                    "title": "Rows",
+                    "type": "array"
+                  },
+                  "theme": {
+                    "default": "",
+                    "maxLength": 100,
+                    "title": "Theme",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rows"
+                ],
+                "title": "ImportRows",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "added": {
+                      "title": "Added",
+                      "type": "integer"
+                    },
+                    "errors": {
+                      "title": "Errors",
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "title": "Skipped",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "skipped",
+                    "errors"
+                  ],
+                  "title": "Imported",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Puzzles",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/items": {
+      "get": {
+        "operationId": "listTrainingItems",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cards": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "due": {
+                            "format": "date-time",
+                            "title": "Due",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "title": "Id",
+                            "type": "string"
+                          },
+                          "item_id": {
+                            "format": "uuid",
+                            "title": "Item Id",
+                            "type": "string"
+                          },
+                          "options": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "budget": {
+                                "default": 1800,
+                                "maximum": 10000,
+                                "minimum": 300,
+                                "title": "Budget",
+                                "type": "integer"
+                              },
+                              "elo": {
+                                "default": 1500,
+                                "maximum": 3000,
+                                "minimum": 400,
+                                "title": "Elo",
+                                "type": "integer"
+                              },
+                              "feedback": {
+                                "default": "instant",
+                                "enum": [
+                                  "instant",
+                                  "later"
+                                ],
+                                "title": "Feedback",
+                                "type": "string"
+                              },
+                              "goal": {
+                                "default": "free",
+                                "enum": [
+                                  "win",
+                                  "draw",
+                                  "free"
+                                ],
+                                "type": "string"
+                              },
+                              "mode": {
+                                "default": "play",
+                                "enum": [
+                                  "line",
+                                  "play"
+                                ],
+                                "title": "Mode",
+                                "type": "string"
+                              },
+                              "model": {
+                                "default": "maia3-5m",
+                                "enum": [
+                                  "maia3-5m",
+                                  "maia3-23m",
+                                  "maia3-79m"
+                                ],
+                                "type": "string"
+                              },
+                              "opponent": {
+                                "default": "resist",
+                                "enum": [
+                                  "stockfish",
+                                  "maia",
+                                  "resist"
+                                ],
+                                "type": "string"
+                              },
+                              "side": {
+                                "enum": [
+                                  "w",
+                                  "b"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "side"
+                            ],
+                            "title": "Options",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "item_id",
+                          "due",
+                          "options"
+                        ],
+                        "title": "CardInfo",
+                        "type": "object"
+                      },
+                      "title": "Cards",
+                      "type": "array"
+                    },
+                    "due": {
+                      "title": "Due",
+                      "type": "integer"
+                    },
+                    "items": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "collected": {
+                            "title": "Collected",
+                            "type": "boolean"
+                          },
+                          "finding": {
+                            "additionalProperties": false,
+                            "nullable": true,
+                            "properties": {
+                              "after": {
+                                "title": "After",
+                                "type": "integer"
+                              },
+                              "before": {
+                                "title": "Before",
+                                "type": "integer"
+                              },
+                              "clock": {
+                                "title": "Clock",
+                                "type": "string"
+                              },
+                              "estimated": {
+                                "title": "Estimated",
+                                "type": "boolean"
+                              },
+                              "ply": {
+                                "title": "Ply",
+                                "type": "integer"
+                              },
+                              "result": {
+                                "title": "Result",
+                                "type": "string"
+                              },
+                              "side": {
+                                "enum": [
+                                  "w",
+                                  "b"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "before",
+                              "after",
+                              "estimated",
+                              "clock",
+                              "result",
+                              "side",
+                              "ply"
+                            ],
+                            "title": "Finding",
+                            "type": "object"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "title": "Id",
+                            "type": "string"
+                          },
+                          "source": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bookmark": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Bookmark",
+                                "type": "string"
+                              },
+                              "course": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Course",
+                                "type": "string"
+                              },
+                              "fen": {
+                                "title": "Fen",
+                                "type": "string"
+                              },
+                              "game": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Game",
+                                "type": "string"
+                              },
+                              "history": {
+                                "default": [],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "title": "History",
+                                "type": "array"
+                              },
+                              "kind": {
+                                "enum": [
+                                  "game",
+                                  "book",
+                                  "bookmark",
+                                  "fen",
+                                  "engine",
+                                  "public"
+                                ],
+                                "type": "string"
+                              },
+                              "lines": {
+                                "default": [],
+                                "items": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                "title": "Lines",
+                                "type": "array"
+                              },
+                              "link": {
+                                "default": "",
+                                "title": "Link",
+                                "type": "string"
+                              },
+                              "module": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Module",
+                                "type": "string"
+                              },
+                              "node": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Node",
+                                "type": "string"
+                              },
+                              "note": {
+                                "default": "",
+                                "title": "Note",
+                                "type": "string"
+                              },
+                              "occurrence": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Occurrence",
+                                "type": "string"
+                              },
+                              "original": {
+                                "default": null,
+                                "format": "uuid",
+                                "nullable": true,
+                                "title": "Original",
+                                "type": "string"
+                              },
+                              "pages": {
+                                "default": [],
+                                "items": {
+                                  "type": "string"
+                                },
+                                "title": "Pages",
+                                "type": "array"
+                              },
+                              "prompt": {
+                                "default": "",
+                                "title": "Prompt",
+                                "type": "string"
+                              },
+                              "puzzle": {
+                                "default": "",
+                                "title": "Puzzle",
+                                "type": "string"
+                              },
+                              "rating": {
+                                "default": null,
+                                "nullable": true,
+                                "title": "Rating",
+                                "type": "integer"
+                              },
+                              "root": {
+                                "title": "Root",
+                                "type": "string"
+                              },
+                              "san": {
+                                "default": "",
+                                "title": "San",
+                                "type": "string"
+                              },
+                              "tags": {
+                                "default": "",
+                                "title": "Tags",
+                                "type": "string"
+                              },
+                              "title": {
+                                "title": "Title",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "title",
+                              "fen",
+                              "root"
+                            ],
+                            "title": "Snapshot",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "source",
+                          "finding",
+                          "collected"
+                        ],
+                        "title": "Item",
+                        "type": "object"
+                      },
+                      "title": "Items",
+                      "type": "array"
+                    },
+                    "ongoing": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "fen": {
+                            "title": "Fen",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "title": "Id",
+                            "type": "string"
+                          },
+                          "moves": {
+                            "title": "Moves",
+                            "type": "integer"
+                          },
+                          "rating": {
+                            "nullable": true,
+                            "title": "Rating",
+                            "type": "integer"
+                          },
+                          "result": {
+                            "title": "Result",
+                            "type": "string"
+                          },
+                          "title": {
+                            "title": "Title",
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "title": "Updated At",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "updated_at",
+                          "title",
+                          "fen",
+                          "result",
+                          "rating",
+                          "moves"
+                        ],
+                        "title": "History",
+                        "type": "object"
+                      },
+                      "title": "Ongoing",
+                      "type": "array"
+                    },
+                    "total": {
+                      "title": "Total",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "cards",
+                    "ongoing",
+                    "total",
+                    "due"
+                  ],
+                  "title": "Catalog",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Items",
+        "tags": [
+          "training"
+        ]
+      },
+      "post": {
+        "operationId": "createTrainingItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "before": {
+                    "default": false,
+                    "title": "Before",
+                    "type": "boolean"
+                  },
+                  "fen": {
+                    "default": "",
+                    "maxLength": 160,
+                    "title": "Fen",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "game",
+                      "book",
+                      "bookmark",
+                      "fen",
+                      "engine"
+                    ],
+                    "title": "Kind",
+                    "type": "string"
+                  },
+                  "ref": {
+                    "default": null,
+                    "format": "uuid",
+                    "nullable": true,
+                    "title": "Ref",
+                    "type": "string"
+                  },
+                  "tags": {
+                    "default": "",
+                    "maxLength": 240,
+                    "title": "Tags",
+                    "type": "string"
+                  },
+                  "title": {
+                    "default": "",
+                    "maxLength": 160,
+                    "title": "Title",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "title": "NewSource",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "collected": {
+                      "title": "Collected",
+                      "type": "boolean"
+                    },
+                    "finding": {
+                      "additionalProperties": false,
+                      "nullable": true,
+                      "properties": {
+                        "after": {
+                          "title": "After",
+                          "type": "integer"
+                        },
+                        "before": {
+                          "title": "Before",
+                          "type": "integer"
+                        },
+                        "clock": {
+                          "title": "Clock",
+                          "type": "string"
+                        },
+                        "estimated": {
+                          "title": "Estimated",
+                          "type": "boolean"
+                        },
+                        "ply": {
+                          "title": "Ply",
+                          "type": "integer"
+                        },
+                        "result": {
+                          "title": "Result",
+                          "type": "string"
+                        },
+                        "side": {
+                          "enum": [
+                            "w",
+                            "b"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "before",
+                        "after",
+                        "estimated",
+                        "clock",
+                        "result",
+                        "side",
+                        "ply"
+                      ],
+                      "title": "Finding",
+                      "type": "object"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "title": "Id",
+                      "type": "string"
+                    },
+                    "source": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bookmark": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Bookmark",
+                          "type": "string"
+                        },
+                        "course": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Course",
+                          "type": "string"
+                        },
+                        "fen": {
+                          "title": "Fen",
+                          "type": "string"
+                        },
+                        "game": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Game",
+                          "type": "string"
+                        },
+                        "history": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "History",
+                          "type": "array"
+                        },
+                        "kind": {
+                          "enum": [
+                            "game",
+                            "book",
+                            "bookmark",
+                            "fen",
+                            "engine",
+                            "public"
+                          ],
+                          "type": "string"
+                        },
+                        "lines": {
+                          "default": [],
+                          "items": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "title": "Lines",
+                          "type": "array"
+                        },
+                        "link": {
+                          "default": "",
+                          "title": "Link",
+                          "type": "string"
+                        },
+                        "module": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Module",
+                          "type": "string"
+                        },
+                        "node": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Node",
+                          "type": "string"
+                        },
+                        "note": {
+                          "default": "",
+                          "title": "Note",
+                          "type": "string"
+                        },
+                        "occurrence": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Occurrence",
+                          "type": "string"
+                        },
+                        "original": {
+                          "default": null,
+                          "format": "uuid",
+                          "nullable": true,
+                          "title": "Original",
+                          "type": "string"
+                        },
+                        "pages": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "title": "Pages",
+                          "type": "array"
+                        },
+                        "prompt": {
+                          "default": "",
+                          "title": "Prompt",
+                          "type": "string"
+                        },
+                        "puzzle": {
+                          "default": "",
+                          "title": "Puzzle",
+                          "type": "string"
+                        },
+                        "rating": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Rating",
+                          "type": "integer"
+                        },
+                        "root": {
+                          "title": "Root",
+                          "type": "string"
+                        },
+                        "san": {
+                          "default": "",
+                          "title": "San",
+                          "type": "string"
+                        },
+                        "tags": {
+                          "default": "",
+                          "title": "Tags",
+                          "type": "string"
+                        },
+                        "title": {
+                          "title": "Title",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "title",
+                        "fen",
+                        "root"
+                      ],
+                      "title": "Snapshot",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "finding",
+                    "collected"
+                  ],
+                  "title": "Item",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/items/{key}": {
+      "get": {
+        "operationId": "getTrainingItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "title": "Available",
+                      "type": "boolean"
+                    },
+                    "cards": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "due": {
+                            "format": "date-time",
+                            "title": "Due",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "title": "Id",
+                            "type": "string"
+                          },
+                          "item_id": {
+                            "format": "uuid",
+                            "title": "Item Id",
+                            "type": "string"
+                          },
+                          "options": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "budget": {
+                                "default": 1800,
+                                "maximum": 10000,
+                                "minimum": 300,
+                                "title": "Budget",
+                                "type": "integer"
+                              },
+                              "elo": {
+                                "default": 1500,
+                                "maximum": 3000,
+                                "minimum": 400,
+                                "title": "Elo",
+                                "type": "integer"
+                              },
+                              "feedback": {
+                                "default": "instant",
+                                "enum": [
+                                  "instant",
+                                  "later"
+                                ],
+                                "title": "Feedback",
+                                "type": "string"
+                              },
+                              "goal": {
+                                "default": "free",
+                                "enum": [
+                                  "win",
+                                  "draw",
+                                  "free"
+                                ],
+                                "type": "string"
+                              },
+                              "mode": {
+                                "default": "play",
+                                "enum": [
+                                  "line",
+                                  "play"
+                                ],
+                                "title": "Mode",
+                                "type": "string"
+                              },
+                              "model": {
+                                "default": "maia3-5m",
+                                "enum": [
+                                  "maia3-5m",
+                                  "maia3-23m",
+                                  "maia3-79m"
+                                ],
+                                "type": "string"
+                              },
+                              "opponent": {
+                                "default": "resist",
+                                "enum": [
+                                  "stockfish",
+                                  "maia",
+                                  "resist"
+                                ],
+                                "type": "string"
+                              },
+                              "side": {
+                                "enum": [
+                                  "w",
+                                  "b"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "side"
+                            ],
+                            "title": "Options",
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "item_id",
+                          "due",
+                          "options"
+                        ],
+                        "title": "CardInfo",
+                        "type": "object"
+                      },
+                      "title": "Cards",
+                      "type": "array"
+                    },
+                    "history": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "fen": {
+                            "title": "Fen",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "title": "Id",
+                            "type": "string"
+                          },
+                          "moves": {
+                            "title": "Moves",
+                            "type": "integer"
+                          },
+                          "rating": {
+                            "nullable": true,
+                            "title": "Rating",
+                            "type": "integer"
+                          },
+                          "result": {
+                            "title": "Result",
+                            "type": "string"
+                          },
+                          "title": {
+                            "title": "Title",
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "title": "Updated At",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "updated_at",
+                          "title",
+                          "fen",
+                          "result",
+                          "rating",
+                          "moves"
+                        ],
+                        "title": "History",
+                        "type": "object"
+                      },
+                      "title": "History",
+                      "type": "array"
+                    },
+                    "item": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "collected": {
+                          "title": "Collected",
+                          "type": "boolean"
+                        },
+                        "finding": {
+                          "additionalProperties": false,
+                          "nullable": true,
+                          "properties": {
+                            "after": {
+                              "title": "After",
+                              "type": "integer"
+                            },
+                            "before": {
+                              "title": "Before",
+                              "type": "integer"
+                            },
+                            "clock": {
+                              "title": "Clock",
+                              "type": "string"
+                            },
+                            "estimated": {
+                              "title": "Estimated",
+                              "type": "boolean"
+                            },
+                            "ply": {
+                              "title": "Ply",
+                              "type": "integer"
+                            },
+                            "result": {
+                              "title": "Result",
+                              "type": "string"
+                            },
+                            "side": {
+                              "enum": [
+                                "w",
+                                "b"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "before",
+                            "after",
+                            "estimated",
+                            "clock",
+                            "result",
+                            "side",
+                            "ply"
+                          ],
+                          "title": "Finding",
+                          "type": "object"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "title": "Id",
+                          "type": "string"
+                        },
+                        "source": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "bookmark": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Bookmark",
+                              "type": "string"
+                            },
+                            "course": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Course",
+                              "type": "string"
+                            },
+                            "fen": {
+                              "title": "Fen",
+                              "type": "string"
+                            },
+                            "game": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Game",
+                              "type": "string"
+                            },
+                            "history": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "History",
+                              "type": "array"
+                            },
+                            "kind": {
+                              "enum": [
+                                "game",
+                                "book",
+                                "bookmark",
+                                "fen",
+                                "engine",
+                                "public"
+                              ],
+                              "type": "string"
+                            },
+                            "lines": {
+                              "default": [],
+                              "items": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "title": "Lines",
+                              "type": "array"
+                            },
+                            "link": {
+                              "default": "",
+                              "title": "Link",
+                              "type": "string"
+                            },
+                            "module": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Module",
+                              "type": "string"
+                            },
+                            "node": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Node",
+                              "type": "string"
+                            },
+                            "note": {
+                              "default": "",
+                              "title": "Note",
+                              "type": "string"
+                            },
+                            "occurrence": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Occurrence",
+                              "type": "string"
+                            },
+                            "original": {
+                              "default": null,
+                              "format": "uuid",
+                              "nullable": true,
+                              "title": "Original",
+                              "type": "string"
+                            },
+                            "pages": {
+                              "default": [],
+                              "items": {
+                                "type": "string"
+                              },
+                              "title": "Pages",
+                              "type": "array"
+                            },
+                            "prompt": {
+                              "default": "",
+                              "title": "Prompt",
+                              "type": "string"
+                            },
+                            "puzzle": {
+                              "default": "",
+                              "title": "Puzzle",
+                              "type": "string"
+                            },
+                            "rating": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Rating",
+                              "type": "integer"
+                            },
+                            "root": {
+                              "title": "Root",
+                              "type": "string"
+                            },
+                            "san": {
+                              "default": "",
+                              "title": "San",
+                              "type": "string"
+                            },
+                            "tags": {
+                              "default": "",
+                              "title": "Tags",
+                              "type": "string"
+                            },
+                            "title": {
+                              "title": "Title",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "title",
+                            "fen",
+                            "root"
+                          ],
+                          "title": "Snapshot",
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "source",
+                        "finding",
+                        "collected"
+                      ],
+                      "title": "Item",
+                      "type": "object"
+                    },
+                    "verdict": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "claim": {
+                          "default": false,
+                          "title": "Claim",
+                          "type": "boolean"
+                        },
+                        "estimated": {
+                          "default": false,
+                          "title": "Estimated",
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "default": "未知",
+                          "title": "Source",
+                          "type": "string"
+                        },
+                        "value": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Value",
+                          "type": "integer"
+                        }
+                      },
+                      "title": "Judgement",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "history",
+                    "cards",
+                    "available",
+                    "verdict"
+                  ],
+                  "title": "Detail",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Detail",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/prepare": {
+      "post": {
+        "operationId": "prepareTraining",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "start",
+                      "enroll",
+                      "collect"
+                    ],
+                    "title": "Action",
+                    "type": "string"
+                  },
+                  "attempt_id": {
+                    "default": null,
+                    "format": "uuid",
+                    "nullable": true,
+                    "title": "Attempt Id",
+                    "type": "string"
+                  },
+                  "item_id": {
+                    "format": "uuid",
+                    "title": "Item Id",
+                    "type": "string"
+                  },
+                  "options": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "budget": {
+                        "default": 1800,
+                        "maximum": 10000,
+                        "minimum": 300,
+                        "title": "Budget",
+                        "type": "integer"
+                      },
+                      "elo": {
+                        "default": 1500,
+                        "maximum": 3000,
+                        "minimum": 400,
+                        "title": "Elo",
+                        "type": "integer"
+                      },
+                      "feedback": {
+                        "default": "instant",
+                        "enum": [
+                          "instant",
+                          "later"
+                        ],
+                        "title": "Feedback",
+                        "type": "string"
+                      },
+                      "goal": {
+                        "default": "free",
+                        "enum": [
+                          "win",
+                          "draw",
+                          "free"
+                        ],
+                        "type": "string"
+                      },
+                      "mode": {
+                        "default": "play",
+                        "enum": [
+                          "line",
+                          "play"
+                        ],
+                        "title": "Mode",
+                        "type": "string"
+                      },
+                      "model": {
+                        "default": "maia3-5m",
+                        "enum": [
+                          "maia3-5m",
+                          "maia3-23m",
+                          "maia3-79m"
+                        ],
+                        "type": "string"
+                      },
+                      "opponent": {
+                        "default": "resist",
+                        "enum": [
+                          "stockfish",
+                          "maia",
+                          "resist"
+                        ],
+                        "type": "string"
+                      },
+                      "side": {
+                        "enum": [
+                          "w",
+                          "b"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "side"
+                    ],
+                    "title": "Options",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "options",
+                  "action"
+                ],
+                "title": "Prepare",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "attempt_id": {
+                      "default": null,
+                      "format": "uuid",
+                      "nullable": true,
+                      "title": "Attempt Id",
+                      "type": "string"
+                    },
+                    "due": {
+                      "default": null,
+                      "format": "date-time",
+                      "nullable": true,
+                      "title": "Due",
+                      "type": "string"
+                    }
+                  },
+                  "title": "Receipt",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Prepare",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/resources": {
+      "get": {
+        "operationId": "getTrainingResources",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "models": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "title": "Models",
+                      "type": "array"
+                    },
+                    "scan": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "error": {
+                          "default": "",
+                          "title": "Error",
+                          "type": "string"
+                        },
+                        "found": {
+                          "default": 0,
+                          "title": "Found",
+                          "type": "integer"
+                        },
+                        "positions": {
+                          "default": 0,
+                          "title": "Positions",
+                          "type": "integer"
+                        },
+                        "scanned": {
+                          "default": 0,
+                          "title": "Scanned",
+                          "type": "integer"
+                        },
+                        "status": {
+                          "default": "",
+                          "title": "Status",
+                          "type": "string"
+                        },
+                        "total": {
+                          "default": 0,
+                          "title": "Total",
+                          "type": "integer"
+                        },
+                        "unidentified": {
+                          "default": 0,
+                          "title": "Unidentified",
+                          "type": "integer"
+                        },
+                        "unknown": {
+                          "default": 0,
+                          "title": "Unknown",
+                          "type": "integer"
+                        }
+                      },
+                      "title": "Progress",
+                      "type": "object"
+                    },
+                    "settings": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "incremental": {
+                          "default": true,
+                          "title": "Incremental",
+                          "type": "boolean"
+                        },
+                        "online": {
+                          "default": false,
+                          "title": "Online",
+                          "type": "boolean"
+                        },
+                        "profile": {
+                          "additionalProperties": false,
+                          "default": {
+                            "clock": "",
+                            "end": null,
+                            "estimate": false,
+                            "platform": "",
+                            "side": "auto",
+                            "start": null,
+                            "username": ""
+                          },
+                          "properties": {
+                            "clock": {
+                              "default": "",
+                              "maxLength": 60,
+                              "title": "Clock",
+                              "type": "string"
+                            },
+                            "end": {
+                              "default": null,
+                              "format": "date",
+                              "nullable": true,
+                              "title": "End",
+                              "type": "string"
+                            },
+                            "estimate": {
+                              "default": false,
+                              "title": "Estimate",
+                              "type": "boolean"
+                            },
+                            "platform": {
+                              "default": "",
+                              "maxLength": 30,
+                              "title": "Platform",
+                              "type": "string"
+                            },
+                            "side": {
+                              "default": "auto",
+                              "enum": [
+                                "w",
+                                "b",
+                                "auto"
+                              ],
+                              "title": "Side",
+                              "type": "string"
+                            },
+                            "start": {
+                              "default": null,
+                              "format": "date",
+                              "nullable": true,
+                              "title": "Start",
+                              "type": "string"
+                            },
+                            "username": {
+                              "default": "",
+                              "maxLength": 120,
+                              "title": "Username",
+                              "type": "string"
+                            }
+                          },
+                          "title": "ScanFilter",
+                          "type": "object"
+                        },
+                        "version": {
+                          "default": 0,
+                          "title": "Version",
+                          "type": "integer"
+                        }
+                      },
+                      "title": "Preferences",
+                      "type": "object"
+                    },
+                    "stockfish": {
+                      "title": "Stockfish",
+                      "type": "boolean"
+                    },
+                    "tables": {
+                      "title": "Tables",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "settings",
+                    "stockfish",
+                    "models",
+                    "tables",
+                    "scan"
+                  ],
+                  "title": "Resources",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Resources",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/scans": {
+      "post": {
+        "operationId": "startTrainingScan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "clock": {
+                    "default": "",
+                    "maxLength": 60,
+                    "title": "Clock",
+                    "type": "string"
+                  },
+                  "end": {
+                    "default": null,
+                    "format": "date",
+                    "nullable": true,
+                    "title": "End",
+                    "type": "string"
+                  },
+                  "estimate": {
+                    "default": false,
+                    "title": "Estimate",
+                    "type": "boolean"
+                  },
+                  "platform": {
+                    "default": "",
+                    "maxLength": 30,
+                    "title": "Platform",
+                    "type": "string"
+                  },
+                  "side": {
+                    "default": "auto",
+                    "enum": [
+                      "w",
+                      "b",
+                      "auto"
+                    ],
+                    "title": "Side",
+                    "type": "string"
+                  },
+                  "start": {
+                    "default": null,
+                    "format": "date",
+                    "nullable": true,
+                    "title": "Start",
+                    "type": "string"
+                  },
+                  "username": {
+                    "default": "",
+                    "maxLength": 120,
+                    "title": "Username",
+                    "type": "string"
+                  }
+                },
+                "title": "ScanFilter",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "default": "",
+                      "title": "Error",
+                      "type": "string"
+                    },
+                    "found": {
+                      "default": 0,
+                      "title": "Found",
+                      "type": "integer"
+                    },
+                    "positions": {
+                      "default": 0,
+                      "title": "Positions",
+                      "type": "integer"
+                    },
+                    "scanned": {
+                      "default": 0,
+                      "title": "Scanned",
+                      "type": "integer"
+                    },
+                    "status": {
+                      "default": "",
+                      "title": "Status",
+                      "type": "string"
+                    },
+                    "total": {
+                      "default": 0,
+                      "title": "Total",
+                      "type": "integer"
+                    },
+                    "unidentified": {
+                      "default": 0,
+                      "title": "Unidentified",
+                      "type": "integer"
+                    },
+                    "unknown": {
+                      "default": 0,
+                      "title": "Unknown",
+                      "type": "integer"
+                    }
+                  },
+                  "title": "Progress",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Scan",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/training/settings": {
+      "put": {
+        "operationId": "saveTrainingPreferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "incremental": {
+                    "default": true,
+                    "title": "Incremental",
+                    "type": "boolean"
+                  },
+                  "online": {
+                    "default": false,
+                    "title": "Online",
+                    "type": "boolean"
+                  },
+                  "profile": {
+                    "additionalProperties": false,
+                    "default": {
+                      "clock": "",
+                      "end": null,
+                      "estimate": false,
+                      "platform": "",
+                      "side": "auto",
+                      "start": null,
+                      "username": ""
+                    },
+                    "properties": {
+                      "clock": {
+                        "default": "",
+                        "maxLength": 60,
+                        "title": "Clock",
+                        "type": "string"
+                      },
+                      "end": {
+                        "default": null,
+                        "format": "date",
+                        "nullable": true,
+                        "title": "End",
+                        "type": "string"
+                      },
+                      "estimate": {
+                        "default": false,
+                        "title": "Estimate",
+                        "type": "boolean"
+                      },
+                      "platform": {
+                        "default": "",
+                        "maxLength": 30,
+                        "title": "Platform",
+                        "type": "string"
+                      },
+                      "side": {
+                        "default": "auto",
+                        "enum": [
+                          "w",
+                          "b",
+                          "auto"
+                        ],
+                        "title": "Side",
+                        "type": "string"
+                      },
+                      "start": {
+                        "default": null,
+                        "format": "date",
+                        "nullable": true,
+                        "title": "Start",
+                        "type": "string"
+                      },
+                      "username": {
+                        "default": "",
+                        "maxLength": 120,
+                        "title": "Username",
+                        "type": "string"
+                      }
+                    },
+                    "title": "ScanFilter",
+                    "type": "object"
+                  },
+                  "version": {
+                    "default": 0,
+                    "title": "Version",
+                    "type": "integer"
+                  }
+                },
+                "title": "Preferences",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "incremental": {
+                      "default": true,
+                      "title": "Incremental",
+                      "type": "boolean"
+                    },
+                    "online": {
+                      "default": false,
+                      "title": "Online",
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "additionalProperties": false,
+                      "default": {
+                        "clock": "",
+                        "end": null,
+                        "estimate": false,
+                        "platform": "",
+                        "side": "auto",
+                        "start": null,
+                        "username": ""
+                      },
+                      "properties": {
+                        "clock": {
+                          "default": "",
+                          "maxLength": 60,
+                          "title": "Clock",
+                          "type": "string"
+                        },
+                        "end": {
+                          "default": null,
+                          "format": "date",
+                          "nullable": true,
+                          "title": "End",
+                          "type": "string"
+                        },
+                        "estimate": {
+                          "default": false,
+                          "title": "Estimate",
+                          "type": "boolean"
+                        },
+                        "platform": {
+                          "default": "",
+                          "maxLength": 30,
+                          "title": "Platform",
+                          "type": "string"
+                        },
+                        "side": {
+                          "default": "auto",
+                          "enum": [
+                            "w",
+                            "b",
+                            "auto"
+                          ],
+                          "title": "Side",
+                          "type": "string"
+                        },
+                        "start": {
+                          "default": null,
+                          "format": "date",
+                          "nullable": true,
+                          "title": "Start",
+                          "type": "string"
+                        },
+                        "username": {
+                          "default": "",
+                          "maxLength": 120,
+                          "title": "Username",
+                          "type": "string"
+                        }
+                      },
+                      "title": "ScanFilter",
+                      "type": "object"
+                    },
+                    "version": {
+                      "default": 0,
+                      "title": "Version",
+                      "type": "integer"
+                    }
+                  },
+                  "title": "Preferences",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Preferences",
+        "tags": [
+          "training"
+        ]
+      }
     }
   },
   "security": [],
@@ -47938,6 +51088,9 @@
     },
     {
       "name": "system"
+    },
+    {
+      "name": "training"
     }
   ]
 }

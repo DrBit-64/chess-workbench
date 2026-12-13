@@ -109,6 +109,10 @@ class Settings(BaseSettings):
         default=PROJECT_ROOT / "data" / "engines" / "stockfish-18" / "stockfish",
         strict=False,
     )
+    maia_python: Path = Field(
+        default=PROJECT_ROOT / "data/engines/maia3/venv/bin/python", strict=False
+    )
+    maia_path: Path = Field(default=PROJECT_ROOT / "data/engines/maia3", strict=False)
     syzygy_path: Path = Field(default=PROJECT_ROOT / "data" / "tablebases" / "syzygy", strict=False)
     engine_max_threads: int = Field(default=4, ge=1, le=64, strict=False)
     engine_max_hash_mb: int = Field(default=1024, ge=16, le=65_536, strict=False)

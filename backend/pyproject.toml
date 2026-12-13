@@ -19,6 +19,7 @@ dependencies = [
   "sanic>=25.3,<26",
   "sanic-ext>=24.12,<26",
   "sqlalchemy[asyncio]>=2.0.41,<3",
+  "fsrs>=6,<7",
 ]
 
 [dependency-groups]

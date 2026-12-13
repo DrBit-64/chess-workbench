@@ -93,3 +93,7 @@ verify: backend-check check-contracts frontend-check
 
 smoke:
 	bash scripts/smoke.sh
+
+.PHONY: install-endgames
+install-endgames:
+	uv run --project backend --locked python scripts/install_endgames.py
