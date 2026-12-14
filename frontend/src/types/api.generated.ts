@@ -24388,6 +24388,16 @@ export interface operations {
                                      */
                                     estimated: boolean;
                                     /**
+                                     * Mate
+                                     * @default null
+                                     */
+                                    mate: number | null;
+                                    /**
+                                     * Score Cp
+                                     * @default null
+                                     */
+                                    score_cp: number | null;
+                                    /**
                                      * Source
                                      * @default 未知
                                      */
@@ -24430,6 +24440,16 @@ export interface operations {
                                  * @default false
                                  */
                                 estimated: boolean;
+                                /**
+                                 * Mate
+                                 * @default null
+                                 */
+                                mate: number | null;
+                                /**
+                                 * Score Cp
+                                 * @default null
+                                 */
+                                score_cp: number | null;
                                 /**
                                  * Source
                                  * @default 未知
@@ -24665,6 +24685,16 @@ export interface operations {
                                      * @default false
                                      */
                                     estimated: boolean;
+                                    /**
+                                     * Mate
+                                     * @default null
+                                     */
+                                    mate: number | null;
+                                    /**
+                                     * Score Cp
+                                     * @default null
+                                     */
+                                    score_cp: number | null;
                                     /**
                                      * Source
                                      * @default 未知
@@ -24799,6 +24829,16 @@ export interface operations {
                                      */
                                     estimated: boolean;
                                     /**
+                                     * Mate
+                                     * @default null
+                                     */
+                                    mate: number | null;
+                                    /**
+                                     * Score Cp
+                                     * @default null
+                                     */
+                                    score_cp: number | null;
+                                    /**
                                      * Source
                                      * @default 未知
                                      */
@@ -24841,6 +24881,16 @@ export interface operations {
                                  * @default false
                                  */
                                 estimated: boolean;
+                                /**
+                                 * Mate
+                                 * @default null
+                                 */
+                                mate: number | null;
+                                /**
+                                 * Score Cp
+                                 * @default null
+                                 */
+                                score_cp: number | null;
                                 /**
                                  * Source
                                  * @default 未知
@@ -25076,6 +25126,16 @@ export interface operations {
                                      * @default false
                                      */
                                     estimated: boolean;
+                                    /**
+                                     * Mate
+                                     * @default null
+                                     */
+                                    mate: number | null;
+                                    /**
+                                     * Score Cp
+                                     * @default null
+                                     */
+                                    score_cp: number | null;
                                     /**
                                      * Source
                                      * @default 未知
@@ -25823,6 +25883,16 @@ export interface operations {
                              */
                             estimated: boolean;
                             /**
+                             * Mate
+                             * @default null
+                             */
+                            mate: number | null;
+                            /**
+                             * Score Cp
+                             * @default null
+                             */
+                            score_cp: number | null;
+                            /**
                              * Source
                              * @default 未知
                              */
@@ -25950,6 +26020,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Maia Python Available */
+                        maia_python_available: boolean;
+                        /** Maia Weights */
+                        maia_weights: ("maia3-5m" | "maia3-23m" | "maia3-79m")[];
                         /** Models */
                         models: string[];
                         /** Progress */

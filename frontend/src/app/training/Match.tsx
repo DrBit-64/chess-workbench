@@ -1,8 +1,11 @@
 import { Chess, type Square } from 'chess.js';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { WorkbenchBoard } from '../../components/WorkbenchBoard';
 import { ReaderFullscreenButton } from '../../components/ReaderFullscreenButton';
+import { CourseEvaluationBar } from '../CourseEvaluationBar';
+import { TrainingScore } from './TrainingScore';
+import { useTrainingReview, reviewScore } from './useTrainingReview';
 import { ApiError } from '../../logic/api/client';
 import { lichessSquareStyles } from '../boardInteraction';
 import { PromotionDialog } from '../gameNotebook/PromotionDialog';
@@ -107,7 +110,7 @@ function SourcePanel({ s }: { s: Source }) {
   );
 }
 
-function Summary({ run }: { run: Run }) {
+function Summary({ run, finalScore }: { run: Run; finalScore?: string }) {
   const last = run.steps.at(-1)?.verdict ?? run.initial;
   const won = run.result.endsWith(run.options.side === 'w' ? '1-0' : '0-1');
   const achieved =
@@ -121,7 +124,11 @@ function Summary({ run }: { run: Run }) {
       {run.options.mode === 'play' && (
         <>
           <p>
-            结束时局面 · {verdict(last)}
+            {last.estimated || last.value === null
+              ? finalScore
+                ? '结束时评分 · ' + finalScore + '（白方视角）'
+                : '结束时局面暂无评分'
+              : '结束时局面 · ' + verdict(last)}
             <br />
             {run.errors.length
               ? '曾丢失理论结果'
@@ -177,7 +184,6 @@ export function Match({ id }: { id: string }) {
   const location = useLocation();
   const [next, setNext] = useState('');
   const flight = useRef<AbortController>();
-  const host = useRef<HTMLElement>(null);
   const tray = useRef<HTMLElement>(null);
   const url = '/attempts/' + id;
   function cancel() {
@@ -213,6 +219,7 @@ export function Match({ id }: { id: string }) {
     return cancel;
   }, [url, reloading]);
   const run = record?.state;
+  const review = useTrainingReview(id, run, cursor);
   useEffect(() => {
     if (!run?.rating) return;
     const controller = new AbortController();
@@ -274,7 +281,7 @@ export function Match({ id }: { id: string }) {
       )
         return;
       setRecord(next);
-      setCursor(undefined);
+      if (!record.state.result) setCursor(undefined);
       if (
         next.state.pending ||
         next.state.result ||
@@ -303,10 +310,6 @@ export function Match({ id }: { id: string }) {
     const timer = setTimeout(() => void act('reply'), 180);
     return () => clearTimeout(timer);
   });
-  useLayoutEffect(() => {
-    const active = host.current?.querySelector('[aria-current="step"]');
-    active?.scrollIntoView({ block: 'nearest' });
-  }, [record?.version, cursor, tab]);
   const recovery = (
     <div className="tr-stack">
       <p role="alert">{error}</p>
@@ -346,8 +349,11 @@ export function Match({ id }: { id: string }) {
   const step = steps[i - 1];
   const fen = step?.fen ?? s.fen;
   const current = step?.verdict ?? run.initial;
-  const show = !!run.result || opt.feedback === 'instant';
-  const enabled = !busy && !error && cursor === undefined;
+  const showEngine = Boolean(run.result && review.live.enabled);
+  const notices = run.result
+    ? [...new Set(steps.map((m) => m.notice).filter(Boolean))]
+    : [];
+  const enabled = !busy && !error && (cursor === undefined || !!run.result);
   const canInterrupt = enabled || busy === 'reply';
   const orientation = (opt.side === 'w') !== flip ? 'white' : 'black';
   function choose(index: number) {
@@ -431,49 +437,6 @@ export function Match({ id }: { id: string }) {
       <ReaderFullscreenButton />
     </nav>
   );
-  const score = (
-    <section
-      className="tr-score tr-box"
-      data-open={tab === '棋谱'}
-      ref={host}
-      aria-label="本次棋谱"
-    >
-      <h2>本次棋谱</h2>
-      <button
-        className="tr-start"
-        aria-current={!i ? 'step' : undefined}
-        disabled={!!busy}
-        onClick={() => choose(0)}
-      >
-        起始局面
-      </button>
-      {steps.map((m, j) => (
-        <button
-          key={j}
-          className="tr-row"
-          disabled={!!busy}
-          aria-current={i === j + 1 ? 'step' : undefined}
-          onClick={() => choose(j + 1)}
-        >
-          <strong>{notation(steps[j - 1]?.fen ?? s.fen, m.san)}</strong>
-          <span>{show && m.error ? m.error : m.by}</span>
-        </button>
-      ))}
-      {!steps.length && <p className="tr-muted">走棋后在此回看。</p>}
-      {run.result &&
-        run.discarded.map((line, j) => (
-          <details key={j}>
-            <summary>回退前的棋步 {j + 1}</summary>
-            <p>{line.map((x) => x.san).join(' ')}</p>
-          </details>
-        ))}
-      {cursor !== undefined && (
-        <button className="nb-btn" onClick={() => choose(steps.length)}>
-          回到最新局面
-        </button>
-      )}
-    </section>
-  );
   const answer =
     run.revealed || run.result ? (
       <SourcePanel s={s} />
@@ -510,7 +473,12 @@ export function Match({ id }: { id: string }) {
         {error && recovery}
         {cursor !== undefined && (
           <div className="tr-stack">
-            <h2>正在回看 · 第 {i} 手</h2>
+            <h2>
+              正在回看 ·{' '}
+              {step
+                ? notation(steps[i - 2]?.fen ?? s.fen, step.san)
+                : '起始局面'}
+            </h2>
             <button
               className="nb-btn primary"
               onClick={() => choose(steps.length)}
@@ -521,7 +489,10 @@ export function Match({ id }: { id: string }) {
         )}
         {run.result ? (
           <>
-            <Summary run={run} />
+            <Summary
+              run={run}
+              finalScore={reviewScore(run, review.scores, steps.length)}
+            />
             {!run.rating ? (
               <>
                 <strong>本轮自评 · 评分后安排复习</strong>
@@ -591,26 +562,24 @@ export function Match({ id }: { id: string }) {
                   </button>
                 ))}
             </div>
-            {!scripted && (
-              <details>
-                <summary>逐步判定 · {verdict(current)}</summary>
-                {steps.map((m, j) => (
-                  <p key={j}>
-                    {notation(steps[j - 1]?.fen ?? s.fen, m.san)} ·{' '}
-                    {verdict(m.verdict)} · {m.verdict.source} {m.notice}
-                    {Object.keys(m.risks).length > 0 && (
-                      <span className="tr-muted">
-                        {' '}
-                        诱错概率{' '}
-                        {Object.entries(m.risks)
-                          .map(([u, p]) => u + ' ' + (100 * p).toFixed(1) + '%')
-                          .join('，')}
-                      </span>
-                    )}
-                  </p>
-                ))}
-              </details>
-            )}
+            {!scripted &&
+              (notices.length > 0 ||
+                (step && Object.keys(step.risks).length > 0)) && (
+                <details>
+                  <summary>对手详情</summary>
+                  {notices.map((note) => (
+                    <p key={note}>{note}</p>
+                  ))}
+                  {step && Object.keys(step.risks).length > 0 && (
+                    <p className="tr-muted">
+                      当前防守候选的诱错概率 ·{' '}
+                      {Object.entries(step.risks)
+                        .map(([u, p]) => u + ' ' + (100 * p).toFixed(1) + '%')
+                        .join('，')}
+                    </p>
+                  )}
+                </details>
+              )}
           </>
         ) : (
           <>
@@ -720,12 +689,26 @@ export function Match({ id }: { id: string }) {
   );
   return (
     <main className="training tr-match">
-      <div className="tr-board">
+      <div
+        className={
+          showEngine ? 'tr-board course-board-with-evaluation' : 'tr-board'
+        }
+      >
         <WorkbenchBoard
           id="training-board"
           fitReaderPane
           position={fen}
           boardOrientation={orientation}
+          customArrows={showEngine ? review.live.arrows : undefined}
+          evaluationBar={
+            showEngine && (
+              <CourseEvaluationBar
+                line={review.currentLine}
+                outcome={review.live.outcome}
+                orientation={orientation}
+              />
+            )
+          }
           customSquareStyles={lichessSquareStyles(fen, selected, step?.uci)}
           arePiecesDraggable={canPlay}
           onSquareClick={click}
@@ -740,7 +723,14 @@ export function Match({ id }: { id: string }) {
           </button>
         ))}
       </nav>
-      {score}
+      <TrainingScore
+        run={run}
+        review={review}
+        index={i}
+        visible={tab === '棋谱'}
+        busy={!!busy}
+        choose={choose}
+      />
       {task}
       {tab === '原文' && (
         <section className="tr-mobile-source tr-box">{answer}</section>

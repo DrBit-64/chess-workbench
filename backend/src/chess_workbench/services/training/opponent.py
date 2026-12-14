@@ -28,11 +28,11 @@ class PolicyEngine:
         self.name = ""
         self.lock = asyncio.Lock()
 
+    def has_weights(self, model: str) -> bool:
+        return (self.settings.maia_path / (model + ".pt")).is_file()
+
     def installed(self, model: str) -> bool:
-        return (
-            self.settings.maia_python.is_file()
-            and (self.settings.maia_path / (model + ".pt")).is_file()
-        )
+        return self.settings.maia_python.is_file() and self.has_weights(model)
 
     async def close(self) -> None:
         process, self.process = self.process, None
@@ -151,7 +151,13 @@ class Trainer:
                     if abs(line.score_cp) >= 250
                     else (0 if abs(line.score_cp) <= 60 else None)
                 )
-            return line.uci[0], Judgement(value=value, source="Stockfish", estimated=True)
+            return line.uci[0], Judgement(
+                value=value,
+                source="Stockfish",
+                estimated=True,
+                score_cp=line.score_cp,
+                mate=line.mate,
+            )
         except (EngineError, IndexError, OSError, TimeoutError) as exc:
             raise ServiceError(
                 "engine_unavailable", 503, "Stockfish 暂不可用，请安装或重试。"

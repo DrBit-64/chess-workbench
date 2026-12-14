@@ -41,25 +41,37 @@ export function useGameReviewEngine(
   node?: ReviewNode,
   fen = node?.fen,
 ) {
-  const live = usePositionEngine(fen, true);
-  const { parameters } = live;
-  const controller = useRef<AbortController>();
-  const [batchState, setBatch] = useState<BatchState>();
   const positions = useMemo(
     () => reviewAnalysisPositions(game.nodes),
     [game.nodes],
   );
-  // A tree edit can change which positions a completed or running batch covers.
-  const scope = useMemo(
-    () => JSON.stringify([game.id, parameters, positions.fens]),
-    [game.id, parameters, positions],
-  );
-  const evaluations = useScoreEvaluations(
+  return useScoreReviewEngine(
+    game.id,
     positions,
-    live,
     fen,
     node?.fen === fen ? node?.id : undefined,
+    true,
   );
+}
+
+// Shared by notebook games and completed practice lines. Moving the cursor
+// changes the live position but must not cancel an ongoing whole-game analysis.
+export function useScoreReviewEngine(
+  id: string,
+  positions: ReturnType<typeof indexScorePositions>,
+  fen: string | undefined,
+  occurrenceId: string | undefined,
+  defaultEnabled: boolean,
+) {
+  const live = usePositionEngine(fen, defaultEnabled);
+  const { parameters } = live;
+  const controller = useRef<AbortController>();
+  const [batchState, setBatch] = useState<BatchState>();
+  const scope = useMemo(
+    () => JSON.stringify([id, parameters, positions.fens]),
+    [id, parameters, positions],
+  );
+  const evaluations = useScoreEvaluations(positions, live, fen, occurrenceId);
 
   // A navigation to another game, parameter change or unmount stops future requests.
   useEffect(() => {

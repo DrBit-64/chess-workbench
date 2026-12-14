@@ -109,6 +109,8 @@ class Judgement(StrictContract):
     source: str = "未知"
     estimated: bool = False
     claim: bool = False
+    score_cp: int | None = None
+    mate: int | None = None
 
 
 class Step(StrictContract):
@@ -241,5 +243,7 @@ class Resources(StrictContract):
     settings: Preferences
     stockfish: bool
     models: list[str]
+    maia_python_available: bool
+    maia_weights: list[Model]
     tables: int
     scan: Progress

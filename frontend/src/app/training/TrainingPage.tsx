@@ -28,6 +28,7 @@ import {
 } from './api';
 import { Match } from './Match';
 import { Library } from './Library';
+import { MaiaInstall } from './Preferences';
 import '../gameNotebook/notebookCatalog.css';
 import './training.css';
 
@@ -151,6 +152,10 @@ function Setup({
   );
   const val = detail.verdict.value;
   const mine = val === null ? null : val * (options.side === 'w' ? 1 : -1);
+  const pieces = s.fen.split(' ')[0].replace(/[1-8/]/g, '').length;
+  const missingModel =
+    opt.opponent !== 'stockfish' && !resources.models.includes(opt.model);
+  const outsideTable = opt.opponent === 'resist' && val === null;
   function change(patch: Partial<Options>) {
     token.current = undefined;
     setAdded('');
@@ -305,31 +310,53 @@ function Setup({
                     onChange={(e) => change({ budget: Number(e.target.value) })}
                   />
                 </label>
-                <label>
-                  模型
-                  <select
-                    value={opt.model}
-                    onChange={(e) =>
-                      change({ model: e.target.value as Options['model'] })
-                    }
-                  >
-                    {['5m', '23m', '79m'].map((m) => (
-                      <option key={m} value={'maia3-' + m}>
-                        {m.toUpperCase()}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {opt.opponent !== 'stockfish' && (
+                  <label>
+                    Maia-3 模型
+                    <select
+                      value={opt.model}
+                      onChange={(e) =>
+                        change({ model: e.target.value as Options['model'] })
+                      }
+                    >
+                      {['5m', '23m', '79m'].map((m) => (
+                        <option key={m} value={'maia3-' + m}>
+                          {m.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
             </details>
-            {opt.opponent !== 'stockfish' &&
-              !resources.models.includes(opt.model) && (
-                <p>当前模型未安装，将使用表库或标准引擎。</p>
-              )}
+            {outsideTable && (
+              <p className="tr-muted">
+                {pieces > 7
+                  ? `当前有 ${pieces} 子，超出七子表库范围。`
+                  : '当前局面没有可靠的表库结果。'}
+                {resources.stockfish
+                  ? '此时由 Stockfish 应招，暂不模拟你的棋力。'
+                  : '此时需要 Stockfish 才能应招。'}
+              </p>
+            )}
+            {missingModel && (
+              <div>
+                {!outsideTable && (
+                  <p className="tr-muted">
+                    {opt.opponent === 'resist'
+                      ? '仅按表库应招，无法模拟你的棋力。'
+                      : resources.stockfish
+                        ? '无法模拟对手棋力，将改用 Stockfish。'
+                        : '无法模拟对手棋力，仅在表库有可用着法时才能应招。'}
+                  </p>
+                )}
+                <MaiaInstall model={opt.model} data={resources} />
+              </div>
+            )}
             {!resources.stockfish && (
               <p>
                 未检测到 Stockfish。
-                <Link to="/practice?settings=1">检查资源</Link>
+                <Link to="/practice?settings=1">查看安装方法</Link>
               </p>
             )}
           </>

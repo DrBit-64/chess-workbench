@@ -7,6 +7,7 @@ from chess_workbench.schemas.training import (
     CardInfo,
     Catalog,
     Detail,
+    Model,
     Preferences,
     Progress,
     Resources,
@@ -48,11 +49,15 @@ async def update(db: AsyncSession, body: Preferences) -> Preferences:
 
 async def resources(db: AsyncSession, trainer: Trainer) -> Resources:
     latest = await db.scalar(select(TrainingScan).order_by(TrainingScan.created_at.desc()).limit(1))
-    models = [m for m in ["maia3-5m", "maia3-23m", "maia3-79m"] if trainer.model.installed(m)]
+    models: tuple[Model, ...] = ("maia3-5m", "maia3-23m", "maia3-79m")
+    weights = [m for m in models if trainer.model.has_weights(m)]
+    python_available = trainer.settings.maia_python.is_file()
     return Resources(
         settings=await prefs(db),
         stockfish=trainer.settings.stockfish_path.is_file(),
-        models=models,
+        models=list(weights) if python_available else [],
+        maia_python_available=python_available,
+        maia_weights=weights,
         tables=len(list(trainer.settings.syzygy_path.glob("*.rtbw"))),
         scan=Progress.model_validate(latest.progress) if latest else Progress(),
     )

@@ -225,7 +225,7 @@ export function WorkbenchBoard({
         role="group"
         tabIndex={0}
         aria-label="交互棋盘，可右键画圈或拖动绘制箭头"
-        title="右键画圈或拖动箭头；Shift/Ctrl：红色，Alt：蓝色，组合：黄色；左键或 Esc 清除"
+        aria-description="右键画圈或拖动箭头；Shift/Ctrl：红色，Alt：蓝色，组合：黄色；左键或 Esc 清除"
         onPointerDownCapture={startDrawing}
         onPointerMoveCapture={(event) => {
           const current = gesture.current;

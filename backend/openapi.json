@@ -47985,6 +47985,18 @@
                                       "title": "Estimated",
                                       "type": "boolean"
                                     },
+                                    "mate": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Mate",
+                                      "type": "integer"
+                                    },
+                                    "score_cp": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Score Cp",
+                                      "type": "integer"
+                                    },
                                     "source": {
                                       "default": "未知",
                                       "title": "Source",
@@ -48067,6 +48079,18 @@
                               "default": false,
                               "title": "Estimated",
                               "type": "boolean"
+                            },
+                            "mate": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Mate",
+                              "type": "integer"
+                            },
+                            "score_cp": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Score Cp",
+                              "type": "integer"
                             },
                             "source": {
                               "default": "未知",
@@ -48398,6 +48422,18 @@
                                     "default": false,
                                     "title": "Estimated",
                                     "type": "boolean"
+                                  },
+                                  "mate": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Mate",
+                                    "type": "integer"
+                                  },
+                                  "score_cp": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Score Cp",
+                                    "type": "integer"
                                   },
                                   "source": {
                                     "default": "未知",
@@ -48634,6 +48670,18 @@
                                       "title": "Estimated",
                                       "type": "boolean"
                                     },
+                                    "mate": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Mate",
+                                      "type": "integer"
+                                    },
+                                    "score_cp": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "title": "Score Cp",
+                                      "type": "integer"
+                                    },
                                     "source": {
                                       "default": "未知",
                                       "title": "Source",
@@ -48716,6 +48764,18 @@
                               "default": false,
                               "title": "Estimated",
                               "type": "boolean"
+                            },
+                            "mate": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Mate",
+                              "type": "integer"
+                            },
+                            "score_cp": {
+                              "default": null,
+                              "nullable": true,
+                              "title": "Score Cp",
+                              "type": "integer"
                             },
                             "source": {
                               "default": "未知",
@@ -49047,6 +49107,18 @@
                                     "default": false,
                                     "title": "Estimated",
                                     "type": "boolean"
+                                  },
+                                  "mate": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Mate",
+                                    "type": "integer"
+                                  },
+                                  "score_cp": {
+                                    "default": null,
+                                    "nullable": true,
+                                    "title": "Score Cp",
+                                    "type": "integer"
                                   },
                                   "source": {
                                     "default": "未知",
@@ -50339,6 +50411,18 @@
                           "title": "Estimated",
                           "type": "boolean"
                         },
+                        "mate": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Mate",
+                          "type": "integer"
+                        },
+                        "score_cp": {
+                          "default": null,
+                          "nullable": true,
+                          "title": "Score Cp",
+                          "type": "integer"
+                        },
                         "source": {
                           "default": "未知",
                           "title": "Source",
@@ -50541,6 +50625,22 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "maia_python_available": {
+                      "title": "Maia Python Available",
+                      "type": "boolean"
+                    },
+                    "maia_weights": {
+                      "items": {
+                        "enum": [
+                          "maia3-5m",
+                          "maia3-23m",
+                          "maia3-79m"
+                        ],
+                        "type": "string"
+                      },
+                      "title": "Maia Weights",
+                      "type": "array"
+                    },
                     "models": {
                       "items": {
                         "type": "string"
@@ -50693,6 +50793,8 @@
                     "settings",
                     "stockfish",
                     "models",
+                    "maia_python_available",
+                    "maia_weights",
                     "tables",
                     "scan"
                   ],

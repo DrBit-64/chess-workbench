@@ -1,5 +1,28 @@
 import { parentheticalVariationRoots } from './variationPresentation';
 
+interface MainlineRow<T> {
+  number: number;
+  white?: T;
+  black?: T;
+}
+
+export function pairMainline<T>(moves: T[], rootFen: string) {
+  const fields = rootFen.split(' ');
+  let number = Number(fields[5]);
+  let index = 0;
+  const rows: MainlineRow<T>[] = [];
+  if (fields[1] === 'b' && moves.length) {
+    rows.push({ number, black: moves[0] });
+    number++;
+    index = 1;
+  }
+  for (; index < moves.length; index += 2) {
+    rows.push({ number, white: moves[index], black: moves[index + 1] });
+    number++;
+  }
+  return rows;
+}
+
 export interface ScoreTreeLink {
   id: string;
   parentId: string | null;

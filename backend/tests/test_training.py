@@ -36,12 +36,48 @@ async def application(path: Path, tables: Path | None = None) -> Any:
             engine_worker_enabled=False,
             stockfish_path=path / "missing",
             syzygy_path=tables or path / "empty",
-            maia_python=path / "missing",
+            maia_path=path,
+            maia_python=path / "python",
         )
     )
     async with app.ctx.database.engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     return app
+
+
+async def test_maia_weight_and_runtime_availability_are_independent(tmp_path: Path) -> None:
+    app = await application(tmp_path)
+    client = cast(Any, app.asgi_client)
+    (tmp_path / "maia3-5m.pt").touch()
+    _, missing = await client.get(API + "/resources")
+    assert not missing.json["maia_python_available"]
+    assert missing.json["maia_weights"] == ["maia3-5m"]
+    assert missing.json["models"] == []
+    (tmp_path / "python").touch()
+    _, installed = await client.get(API + "/resources")
+    assert installed.json["maia_python_available"]
+    assert installed.json["models"] == installed.json["maia_weights"] == ["maia3-5m"]
+    await app.ctx.database.close()
+
+
+async def test_training_step_keeps_white_score_when_black_is_to_move() -> None:
+    fixture = Path(__file__).parent / "fixtures" / "fake_uci_engine.py"
+    trainer = Trainer(Settings(stockfish_path=fixture))
+    run = Run(
+        source=Snapshot(kind="fen", title="", root=chess.STARTING_FEN, fen=chess.STARTING_FEN),
+        initial=Judgement(),
+        options=Options(side="w"),
+    )
+    played = await advance(
+        run, Command(action="move", expected_version=1, uci="e2e4"), trainer, False
+    )
+    state = played.model_dump(mode="json")
+    verdict = Run.model_validate(state).steps[0].verdict
+    # The UCI fixture reports +5 for Black to move.
+    assert verdict.estimated and verdict.score_cp == -5 and verdict.mate is None
+    assert not played.errors
+    del state["steps"][0]["verdict"]["score_cp"], state["steps"][0]["verdict"]["mate"]
+    assert Run.model_validate(state).steps[0].verdict.score_cp is None
 
 
 async def test_csv_stale_session_and_independent_cards(tmp_path: Path) -> None:

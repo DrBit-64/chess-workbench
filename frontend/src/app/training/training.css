@@ -164,6 +164,8 @@
 }
 .tr-board {
   grid-area: board;
+  --course-evaluation-width: 16px;
+  --course-evaluation-gap: 3px;
   align-self: center;
   width: min(100%, max(260px, calc(var(--area) - 120px)));
   margin-inline: auto;
@@ -179,7 +181,31 @@
 }
 .tr-score {
   grid-area: score;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tr-score > .score-engine {
+  flex: none;
+  max-height: calc(var(--area) * 0.54);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.tr-score .score-engine-identity {
+  flex: 1 1 115px;
+}
+.tr-score .score-engine-actions {
+  margin-left: auto;
+}
+.tr-score h2 {
   border-top: 3px solid #60875d;
+}
+.tr-notation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .tr-score,
 .tr-task {
@@ -190,12 +216,12 @@
 }
 .tr-score h2,
 .tr-task > header,
-.tr-score > p {
+.tr-notation > p {
   padding: 12px 14px;
   background: #f1f2ec;
   border-bottom: 1px solid var(--border);
 }
-.tr-score > p {
+.tr-notation > p {
   background: transparent;
   border-bottom: 0;
 }
@@ -203,29 +229,37 @@
   grid-area: task;
 }
 .tr-task > .tr-stack,
-.tr-score details {
+.tr-notation details {
   padding: 14px;
 }
-.tr-row,
 .tr-start {
   display: flex;
   justify-content: space-between;
-  width: 100%;
-  font-size: 15px;
-  text-align: left;
-  padding: 8px 12px;
-  background: white;
-  border-bottom: 1px solid #e7eae4;
+  align-items: baseline;
 }
-.tr-row:nth-child(even) {
-  background: #f8f9f5;
+.tr-notation .nb-notation-row {
+  grid-template-columns: 2.35em repeat(2, minmax(0, 1fr));
 }
-.tr-score [aria-current='step'] {
-  background: #39624c;
-  color: white;
+.tr-notation .tr-row {
+  align-content: center;
+  padding: 0.42rem 0.48rem;
+  gap: 0 0.2rem;
 }
-.tr-score .nb-btn {
-  margin: 8px;
+.tr-notation .tr-row[data-mistake] {
+  box-shadow: inset 3px 0 #d87944;
+}
+.tr-eval {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #51655c;
+  white-space: nowrap;
+}
+.tr-notation [aria-current='step'] .tr-eval {
+  color: #fff;
+}
+.tr-notation > .nb-btn {
+  display: none;
 }
 .tr-prose {
   white-space: pre-wrap;
@@ -258,12 +292,12 @@
 .tr-grades button {
   padding: 6px 2px;
 }
-.training details > summary {
+.training details:not(.score-pvs details) > summary {
   color: var(--green);
   padding: 5px 0;
   font-weight: 600;
 }
-.training details[open] > summary {
+.training details[open]:not(.score-pvs details) > summary {
   margin-bottom: 6px;
 }
 .training .tr-tabs,
@@ -320,6 +354,10 @@ html:fullscreen .tr-match {
   .tr-score h2 {
     display: none;
   }
+  .tr-notation > .nb-btn {
+    display: inline-flex;
+    margin: 8px;
+  }
   .tr-match .tr-tabs {
     display: flex;
     grid-area: tabs;
@@ -330,6 +368,15 @@ html:fullscreen .tr-match {
     min-height: 0;
     max-height: none;
     overflow: auto;
+  }
+  .tr-match .tr-score {
+    overflow: hidden;
+  }
+  .tr-board {
+    --course-evaluation-width: 13px;
+  }
+  .tr-score > .score-engine {
+    max-height: max(38px, min(65%, calc(100% - 56px)));
   }
   .tr-match .tr-box[data-open='false'] {
     display: none;
@@ -362,6 +409,9 @@ html:fullscreen .tr-match {
       'board tools' auto/min(46%, 100dvh) minmax(0, 1fr);
     padding: 0 max(5px, env(safe-area-inset-right)) 0 env(safe-area-inset-left);
   }
+  .tr-match:has(.course-board-with-evaluation) {
+    grid-template-columns: min(48%, calc(100dvh + 16px)) minmax(0, 1fr);
+  }
   .tr-match .tr-board {
     width: 100%;
   }
@@ -375,6 +425,15 @@ html:fullscreen .tr-match {
 @media (max-height: 320px) {
   .tr-match {
     gap: 4px;
+  }
+  .tr-score .score-engine-head {
+    padding: 0 7px;
+  }
+  .tr-score .score-engine-actions button {
+    min-height: 30px;
+  }
+  .tr-score .score-pvs {
+    --pv-row-min-height: 30px;
   }
   .tr-match .tr-tools > *,
   .tr-match .tr-tabs button {

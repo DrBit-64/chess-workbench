@@ -1,6 +1,50 @@
 import { useState } from 'react';
 import { NotebookDialog } from '../gameNotebook/NotebookDialog';
-import { type Resources, type Settings, send, message } from './api';
+import {
+  type Options,
+  type Resources,
+  type Settings,
+  send,
+  message,
+} from './api';
+
+const modelSizes = {
+  'maia3-5m': '5m',
+  'maia3-23m': '23m',
+  'maia3-79m': '79m',
+};
+
+export function MaiaInstall({
+  model,
+  data,
+}: {
+  model: Options['model'];
+  data: Resources;
+}) {
+  const size = modelSizes[model] ?? '5m';
+  const missing = [
+    data.maia_weights?.includes(model) === false && '权重',
+    data.maia_python_available === false && 'Python 环境',
+  ].filter(Boolean);
+  return (
+    <details>
+      <summary>
+        Maia-3 {size.toUpperCase()} 缺少
+        {missing.join('和') || '权重或运行环境'} · 安装方法
+      </summary>
+      <p>请在 WSL 项目根目录运行以下命令，安装后刷新页面。</p>
+      <code>
+        {size === '5m'
+          ? 'make install-endgames'
+          : `uv run --project backend --locked python scripts/install_endgames.py --model ${size} --pieces 0`}
+      </code>
+      <p className="tr-muted">
+        默认检查 <code>data/engines/maia3/</code> 下的 <code>{model}.pt</code>{' '}
+        和 <code>venv/bin/python</code>。
+      </p>
+    </details>
+  );
+}
 
 export function Preferences({
   data,
@@ -124,16 +168,35 @@ export function Preferences({
           <>
             <h3>本机资源</h3>
             <p>
-              Stockfish · {data.stockfish ? '已安装' : '未安装'}
+              Stockfish · {data.stockfish ? '已检测到' : '未检测到'}
               <br />
               Syzygy · {data.tables} 个胜和负表
               <br />
-              Maia-3 · {data.models.join('、') || '未安装'}
+              Maia-3 权重 ·{' '}
+              {(data.maia_weights ?? data.models)
+                .map((m) => m.slice('maia3-'.length).toUpperCase())
+                .join('、') || '未检测到'}
+              <br />
+              Maia-3 Python 环境 ·{' '}
+              {data.maia_python_available === undefined
+                ? '状态未知'
+                : data.maia_python_available
+                  ? '已检测到'
+                  : '未检测到'}
             </p>
-            <p className="tr-muted">
-              在仓库根目录运行 <code>make install-stockfish</code> 和{' '}
-              <code>make install-endgames</code>。安装完成后重新打开设置检查。
-            </p>
+            <details>
+              <summary>安装命令与默认目录</summary>
+              <p>在 WSL 项目根目录运行对应命令，安装后刷新页面。</p>
+              <p>
+                <code>make install-stockfish</code> · 标准引擎
+                <br />
+                <code>make install-endgames</code> · Maia-3 5M 和三至五子表库
+              </p>
+              <p className="tr-muted">
+                引擎和模型位于 <code>data/engines/</code>，表库位于{' '}
+                <code>data/tablebases/syzygy/</code>。
+              </p>
+            </details>
           </>
         )}
         <label>

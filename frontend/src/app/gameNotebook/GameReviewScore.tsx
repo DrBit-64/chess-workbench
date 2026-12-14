@@ -12,6 +12,7 @@ import { moveEvaluationDescription } from '../moveNotation';
 import { MoveEvaluation, MoveNotation } from '../MoveNotation';
 import {
   buildScoreTreeLayout,
+  pairMainline,
   type ScoreTreeVariation,
 } from '../scoreTreeLayout';
 import { moveLabel, type ReviewNode } from './reviewTypes';
@@ -23,29 +24,6 @@ import {
 import { NotebookDialog } from './NotebookDialog';
 export type { NotebookMoveAction } from './GameReviewMoveMenu';
 import './gameReviewNotation.css';
-
-interface MainlineRow {
-  number: number;
-  white?: ReviewNode;
-  black?: ReviewNode;
-}
-
-function pairMainline(moves: ReviewNode[], rootFen: string) {
-  const fields = rootFen.split(' ');
-  let number = Number(fields[5]);
-  let index = 0;
-  const rows: MainlineRow[] = [];
-  if (fields[1] === 'b' && moves.length) {
-    rows.push({ number, black: moves[0] });
-    number++;
-    index = 1;
-  }
-  for (; index < moves.length; index += 2) {
-    rows.push({ number, white: moves[index], black: moves[index + 1] });
-    number++;
-  }
-  return rows;
-}
 
 export function GameReviewScore({
   visible,

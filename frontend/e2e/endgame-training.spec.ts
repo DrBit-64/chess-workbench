@@ -229,7 +229,11 @@ test.describe('touch training', () => {
     await expect(page.getByText(/子力不足/)).toBeVisible();
     await page.setViewportSize({ width: 336, height: 741 });
     await button(page, '棋谱').tap();
-    await expect(page.getByText(/a1=N/).first()).toBeVisible();
+    const firstRow = page.locator('.tr-notation .nb-notation-row').first();
+    await expect(
+      firstRow.locator('.nb-notation-empty + [data-side=black]'),
+    ).toContainText('a1=N');
+    await expect(firstRow.locator('[data-side=white]')).toHaveCount(0);
     await button(page, '任务').tap();
     await button(page, '简单').tap();
     await expect(page.getByText(/已评为简单/)).toBeVisible();
@@ -382,5 +386,90 @@ native(
     expect(updated).toEqual(expect.arrayContaining(initial));
     await page.getByText('返回章节', { exact: true }).click();
     await expect(page).toHaveURL(url);
+  },
+);
+
+native(
+  'training pairs the moves, hides evaluations until review and follows the cursor with live recommendations',
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/practice');
+    await button(page, '从 FEN 建题').click();
+    await page
+      .getByLabel('完整 FEN')
+      .fill('3k4/1p3pp1/p3pn1p/7P/2P3P1/2B2P2/PP6/1K6 w - - 0 1');
+    await page.getByLabel('题目名称').fill('简化为兵残局' + token());
+    await button(page, '保存并设置练习').click();
+    await expect(page.getByText(/当前有 16 子/)).toBeVisible();
+    await page.getByText('引擎设置', { exact: true }).click();
+    await page.getByLabel('预算（毫秒）').fill('300');
+    await page.getByLabel('失误反馈').selectOption('later');
+    await setup(page);
+    await board(page).hover();
+    expect(await board(page).getAttribute('title')).toBeNull();
+    await move(page, 'c3', 'f6');
+    const notation = page.locator('.tr-notation');
+    const row = notation.locator('.nb-notation-row');
+    await expect(row.locator('.tr-row')).toHaveCount(2);
+    await expect(row).toHaveCount(1);
+    const first = row.locator('[data-side=white]');
+    await first.hover();
+    await expect(first).toHaveText('Bxf6+');
+    await expect(row.locator('[data-side=black]')).toBeVisible();
+    await expect(notation.locator('[title]')).toHaveCount(0);
+    await expect(notation).not.toContainText(/我|Stockfish/);
+    await expect(
+      page.locator('.tr-eval, .score-engine, [role=meter]'),
+    ).toHaveCount(0);
+
+    await button(page, '结束练习').click();
+    const ratings = row.locator('.tr-eval');
+    await expect(ratings).toHaveText([/[+−-]?\d+\.\d+/, /[+−-]?\d+\.\d+/]);
+    const live = page.getByRole('switch', { name: '复盘实时引擎分析' });
+    await expect(live).not.toBeChecked();
+    await button(page, '分析整盘棋谱').click();
+    await expect(page.getByText(/整盘分析已完成/)).toBeVisible({
+      timeout: 60000,
+    });
+    await expect(notation.locator('.tr-eval')).toHaveCount(3);
+    await first.click();
+    await live.click();
+    const pv = page.locator('.score-pv-moves').first();
+    const bar = page.getByRole('meter', { name: '引擎局面评分' });
+    const arrows = page.locator('[data-source=engine]');
+    await expect(bar).toBeVisible();
+    await expect(pv).toHaveText(/^1\.\.\. /);
+    await expect(arrows.first()).toBeVisible();
+    await button(page, '下一步').click();
+    await expect(pv).toHaveText(/^2\. /);
+    await button(page, '翻转棋盘').click();
+    await expect(bar).toHaveAttribute('data-orientation', 'black');
+    await page.setViewportSize({ width: 304, height: 741 });
+    await button(page, '棋谱').click();
+    for (const viewport of [
+      { width: 304, height: 741 },
+      { width: 741, height: 228 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect(live).toBeInViewport();
+      await expect(bar).toBeInViewport();
+      await expect(row.locator('[aria-current=step]')).toBeInViewport({
+        ratio: 0.95,
+      });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        )
+        .toBe(0);
+    }
+    await live.click();
+    await expect(arrows).toHaveCount(0);
+    await expect(bar).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await expect(notation.locator('.tr-eval')).toHaveCount(3);
+    await expect(live).not.toBeChecked();
   },
 );
