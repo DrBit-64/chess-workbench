@@ -3,6 +3,7 @@
 import chess
 
 from chess_workbench.schemas.training import Command, Judgement, Mistake, Run, Snapshot, Step
+from chess_workbench.services.training.feedback import check_estimate, is_exact
 from chess_workbench.services.training.opponent import Reply, Trainer
 from chess_workbench.services.training.oracle import sign
 from chess_workbench.services.training.sources import invalid
@@ -131,9 +132,7 @@ async def advance(run: Run, cmd: Command, engine: Trainer, online: bool) -> Run:
     san = board.san(move)
     fen = board.fen(en_passant="fen")
     board.push(move)
-    verdict = (
-        await engine.judge(board, online, estimate=not scripted) if not scripted else Judgement()
-    )
+    verdict = Judgement() if scripted else await engine.judge(board, online)
     error = ""
     result = outcome(board)
     if scripted:
@@ -142,8 +141,16 @@ async def advance(run: Run, cmd: Command, engine: Trainer, online: bool) -> Run:
             error = "不在答案中"
         elif any(len(line) == 1 for line in valid):
             result = "按谱完成"
-    elif mine:
+    elif mine and is_exact(before) and is_exact(verdict):
         error = loss(before, verdict, player)
+    elif mine:
+        checked, verdict, error = await check_estimate(engine, board, before, verdict)
+        if checked is not before:
+            if run.steps:
+                previous = run.steps[-1].model_copy(update={"verdict": checked})
+                run = run.model_copy(update={"steps": [*run.steps[:-1], previous]})
+            else:
+                run = run.model_copy(update={"initial": checked})
     step = Step(
         uci=reply.uci,
         san=san,

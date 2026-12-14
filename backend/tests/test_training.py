@@ -11,6 +11,7 @@ import pytest
 from chess_workbench.api.app import create_app
 from chess_workbench.config import Settings
 from chess_workbench.schemas.training import Command, Judgement, Options, Run, Snapshot
+from chess_workbench.services.training.feedback import BLUNDER, MISTAKE, estimated_loss
 from chess_workbench.services.training.opponent import Trainer, risk
 from chess_workbench.services.training.oracle import Oracle, adjudicate, child, online_probe
 from chess_workbench.services.training.play import advance, loss, outcome
@@ -78,6 +79,73 @@ async def test_training_step_keeps_white_score_when_black_is_to_move() -> None:
     assert not played.errors
     del state["steps"][0]["verdict"]["score_cp"], state["steps"][0]["verdict"]["mate"]
     assert Run.model_validate(state).steps[0].verdict.score_cp is None
+
+
+def test_lichess_mistake_bands_and_forced_mates() -> None:
+    def cp(value: int) -> Judgement:
+        return Judgement(estimated=True, score_cp=value)
+
+    def mate(value: int) -> Judgement:
+        return Judgement(estimated=True, mate=value)
+
+    # Around equality, these straddle 10 and 15 percentage points.
+    for drop, verdict in [(110, ""), (111, MISTAKE), (168, MISTAKE), (169, BLUNDER)]:
+        assert estimated_loss(cp(0), cp(-drop), True) == verdict
+        assert estimated_loss(cp(0), cp(drop), False) == verdict
+        assert estimated_loss(cp(0), cp(drop), True) == ""
+    assert estimated_loss(cp(900), cp(600), True) == ""
+    assert estimated_loss(mate(3), mate(7), True) == ""
+    assert estimated_loss(mate(-3), cp(-700), False) == BLUNDER
+    assert estimated_loss(mate(2), cp(701), True) == MISTAKE
+    assert estimated_loss(mate(2), cp(1000), True) == ""
+    assert estimated_loss(cp(999), mate(2), False) == MISTAKE
+    assert estimated_loss(cp(-1000), mate(-2), True) == ""
+    assert estimated_loss(mate(3), mate(-3), True) == BLUNDER
+
+
+async def test_recheck_suppresses_noisy_scores_and_handles_a_draw(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixture = Path(__file__).parent / "fixtures" / "fake_uci_engine.py"
+    trainer = Trainer(Settings(stockfish_path=fixture))
+    root = chess.STARTING_FEN
+    run = Run(
+        source=Snapshot(kind="fen", title="", root=root, fen=root),
+        options=Options(side="w"),
+        initial=Judgement(estimated=True, score_cp=0),
+    )
+    move = Command(action="move", expected_version=1, uci="e2e4")
+    calls = []
+
+    async def evaluate(board: chess.Board, budget: int) -> tuple[str, Judgement]:
+        calls.append((board.turn, budget))
+        score = 0 if board.turn else (-500 if budget == 150 else -80)
+        return "", Judgement(estimated=True, score_cp=score, source="Stockfish")
+
+    monkeypatch.setattr(trainer, "stockfish", evaluate)
+    played = await advance(run, move, trainer, False)
+    assert not played.pending and not played.errors
+    assert played.steps[0].verdict.score_cp == -80
+    assert sorted(calls) == [(False, 150), (False, 800), (True, 800)]
+
+    # A stalemate has no legal UCI move. Retain its exact result in the replay.
+    fen = "k7/8/2K5/4Q3/8/8/8/8 w - - 0 1"
+    run = Run(
+        source=Snapshot(kind="fen", title="", root=fen, fen=fen),
+        options=Options(side="w"),
+        initial=Judgement(estimated=True, mate=2),
+    )
+
+    async def winning(board: chess.Board, budget: int) -> tuple[str, Judgement]:
+        assert not board.is_game_over()
+        return "", Judgement(estimated=True, mate=2, source="Stockfish")
+
+    monkeypatch.setattr(trainer, "stockfish", winning)
+    played = await advance(
+        run, Command(action="move", expected_version=1, uci="e5c7"), trainer, False
+    )
+    assert played.pending and played.steps[0].error == BLUNDER
+    assert played.steps[0].verdict == Judgement(source="规则", value=0)
 
 
 async def test_csv_stale_session_and_independent_cards(tmp_path: Path) -> None:

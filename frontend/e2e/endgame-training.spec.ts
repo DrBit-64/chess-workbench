@@ -473,3 +473,49 @@ native(
     await expect(live).not.toBeChecked();
   },
 );
+
+native(
+  'Stockfish flags a first-move queen loss for Black immediately or only after review',
+  async ({ page }) => {
+    await page.goto('/practice');
+    await button(page, '从 FEN 建题').click();
+    await page
+      .getByLabel('完整 FEN')
+      .fill('3q2k1/ppp2ppp/8/8/8/8/PPP2PPP/2Q3K1 b - - 0 1');
+    await page.getByLabel('题目名称').fill('黑方失后' + token());
+    await button(page, '保存并设置练习').click();
+    await page.getByText('引擎设置', { exact: true }).click();
+    await page.getByLabel('预算（毫秒）').fill('300');
+    await page.getByLabel('失误反馈').selectOption('instant');
+    await setup(page);
+
+    // 1...Qd2?? drops the queen to 2.Qxd2, well outside tablebase range.
+    const moves = page.locator('.tr-row');
+    const status = page.locator('.tr-task [role=status]');
+    await move(page, 'd8', 'd2');
+    await expect(status).toHaveText('大失误（Stockfish 估计）');
+    await expect(moves).toHaveCount(1);
+    await button(page, '重试').click();
+    await expect(position(page, 'd8', 'bQ')).toBeVisible();
+    await expect(moves).toHaveCount(0);
+    await move(page, 'd8', 'd2');
+    await button(page, '继续看对手应招').click();
+    await expect(position(page, 'd2', 'wQ')).toBeVisible();
+
+    await page.getByText('重新设置并开练').click();
+    await page.getByLabel('失误反馈').selectOption('later');
+    await setup(page);
+    await move(page, 'd8', 'd2');
+    await expect(position(page, 'd2', 'wQ')).toBeVisible();
+    await expect(status).toHaveText('轮到你走');
+    await expect(page.locator('[data-mistake], .tr-eval')).toHaveCount(0);
+    await button(page, '结束练习').click();
+    await expect(page.locator('.tr-summary .tr-mistake')).toContainText(
+      /Qd2.*大失误/,
+    );
+    await expect(page.locator('.tr-summary')).not.toContainText(
+      '曾丢失理论结果',
+    );
+    await expect(page.locator('[data-mistake]')).toHaveCount(1);
+  },
+);

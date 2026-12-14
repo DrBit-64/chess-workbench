@@ -13,3 +13,9 @@ Practice now pairs white and black moves using the source FEN. Only completed at
 The setup view distinguishes missing Maia-3 weights from a missing policy interpreter. Detection checks files only. 顽强防守 requires reliable tablebase moves before ranking defenses with Maia. With 16 pieces the fallback is Stockfish. 拟人对手 can use an installed policy directly.
 
 Follow-up checks passed for contracts, frontend typecheck and production build, 7 backend tests, 17 frontend tests and 10 Chromium scenarios with native Stockfish. A separate 23-ply replay showed all 24 scores including the root, retained the selected move after rotation and fit the 304×741 and 741×228 viewports. Touch input was emulated.
+
+## Feedback for free play
+
+A free-play session now evaluates the initial position as well as subsequent positions. When both outcomes are exact, retain the theoretical result test. Otherwise use the mover's change in Lichess winning chances and separate forced-mate rules from ADR 0029. A suspected mistake or blunder gets a second Stockfish search on each side of the move before any interruption. Only confirmed estimates are flagged. In delayed mode the same flags stay hidden until review. Later analysis can change the displayed score without rewriting the original decision. This does not alter scripted answers or the personal-game scanner.
+
+Verified with 9 training backend tests and 11 Chromium scenarios. In the 16-piece bishop and knight example, Chromium with native Stockfish 18 flagged Bb4 as a mistake and Bd2 as a blunder, and continued normally after Bxf6+. Also checked Black moving first, reloading a paused attempt on an emulated phone, retry, hints and continuing to the opponent's reply.

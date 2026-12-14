@@ -93,10 +93,11 @@ async def prepare(database: Database, engine: Trainer, online: bool, req: Prepar
     board = board_at(source)
     if scripted and (not source.lines or opt.side != source.fen.split()[1]):
         raise invalid("按谱练习需有已录制的答案，并执先走一方。")
-    initial = await engine.judge(board, online, estimate=False)
+    initial = await engine.judge(board, online, estimate=req.action == "start" and not scripted)
     if (
         not scripted
         and opt.goal != "free"
+        and not initial.estimated
         and initial.value is not None
         and (initial.value * sign(opt.side == "w") < (1 if opt.goal == "win" else 0))
     ):

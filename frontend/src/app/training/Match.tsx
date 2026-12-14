@@ -130,10 +130,10 @@ function Summary({ run, finalScore }: { run: Run; finalScore?: string }) {
                 : '结束时局面暂无评分'
               : '结束时局面 · ' + verdict(last)}
             <br />
-            {run.errors.length
-              ? '曾丢失理论结果'
-              : uncertain
-                ? '部分局面无法精确判定'
+            {uncertain
+              ? '部分局面无法精确判定'
+              : run.errors.length
+                ? '曾丢失理论结果'
                 : run.options.goal === 'draw'
                   ? '全程至少保和'
                   : run.options.goal === 'win'
@@ -585,7 +585,10 @@ export function Match({ id }: { id: string }) {
           <>
             {scripted && s.prompt && <p>{s.prompt}</p>}
             {cursor === undefined && (
-              <h2 role="status">
+              <h2
+                role="status"
+                className={run.pending ? 'tr-mistake' : undefined}
+              >
                 {run.pending
                   ? last?.error
                   : waiting
