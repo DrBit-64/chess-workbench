@@ -19,3 +19,9 @@ Follow-up checks passed for contracts, frontend typecheck and production build, 
 A free-play session now evaluates the initial position as well as subsequent positions. When both outcomes are exact, retain the theoretical result test. Otherwise use the mover's change in Lichess winning chances and separate forced-mate rules from ADR 0029. A suspected mistake or blunder gets a second Stockfish search on each side of the move before any interruption. Only confirmed estimates are flagged. In delayed mode the same flags stay hidden until review. Later analysis can change the displayed score without rewriting the original decision. This does not alter scripted answers or the personal-game scanner.
 
 Verified with 9 training backend tests and 11 Chromium scenarios. In the 16-piece bishop and knight example, Chromium with native Stockfish 18 flagged Bb4 as a mistake and Bd2 as a blunder, and continued normally after Bxf6+. Also checked Black moving first, reloading a paused attempt on an emulated phone, retry, hints and continuing to the opponent's reply.
+
+## Immediate move display (2026-12-14)
+
+Training and the engine workspace show a locally legal move on the board and in the move list while waiting for the server. Promotion in training waits for the selected piece. The server still owns adjudication, saved steps and replies. A failed submission clears the preview. An instant warning keeps the player's move visible and pauses before the reply.
+
+Checked a held request, rejection, reload and retry in Chromium. With native Stockfish 18, the bishop capture Bxf6+ appeared before adjudication and ...gxf6 arrived separately. Also checked undo while thinking, drag input in both views and a knight promotion followed by retry on an emulated touch screen.

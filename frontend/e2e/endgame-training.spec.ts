@@ -148,6 +148,53 @@ test('top navigation, streamed CSV, opponent first move, authored line, review a
   );
 });
 
+test('shows a legal move before adjudication, rolls back a failed move and replies only once', async ({
+  page,
+  request,
+}) => {
+  await page.goto(await createPuzzle(request));
+  await setup(page);
+  const moves = page.locator('.tr-row');
+  const actions: string[] = [];
+  const gates = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  await page.route('**/api/training/attempts/*', async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') {
+      const index = actions.push(req.postDataJSON().action) - 1;
+      if (gates[index]) await gates[index].promise;
+      if (index === 0) return route.abort('failed');
+    }
+    await route.continue();
+  });
+
+  for (const [index, gate] of gates.entries()) {
+    try {
+      await move(page, 'f6', 'f7');
+      await expect.poll(() => actions.length).toBe(index + 1);
+      await expect(position(page, 'f7', 'wK')).toBeVisible();
+      await expect(position(page, 'f6', 'wK')).toHaveCount(0);
+      await expect(moves).toHaveText(['Kf7']);
+      await move(page, 'e6', 'e7');
+      await move(page, 'd8', 'c8');
+      await expect(position(page, 'e6', 'wP')).toBeVisible();
+      await expect(position(page, 'd8', 'bK')).toBeVisible();
+      expect(actions).toHaveLength(index + 1);
+    } finally {
+      gate.resolve();
+    }
+    if (index === 0) {
+      await expect(button(page, '重新载入')).toBeVisible();
+      await expect(position(page, 'f6', 'wK')).toBeVisible();
+      await expect(moves).toHaveCount(0);
+      await button(page, '重新载入').click();
+      await expect(button(page, '重新载入')).toHaveCount(0);
+    }
+  }
+  await expect(position(page, 'c8', 'bK')).toBeVisible();
+  await expect(moves).toHaveText(['Kf7', 'Kc8']);
+  expect(actions).toEqual(['move', 'move', 'reply']);
+});
+
 test('two contexts recover an interrupted line and an old page cannot grade twice', async ({
   page,
   browser,

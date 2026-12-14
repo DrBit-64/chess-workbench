@@ -12,6 +12,7 @@ export function TrainingScore({
   run,
   review,
   index,
+  pendingSan,
   visible,
   busy,
   choose,
@@ -19,12 +20,16 @@ export function TrainingScore({
   run: Run;
   review: ReturnType<typeof useTrainingReview>;
   index: number;
+  pendingSan?: string;
   visible: boolean;
   busy: boolean;
   choose: (i: number) => void;
 }) {
   const boardList = useRef<HTMLDivElement>(null);
-  const { steps, source, result } = run;
+  const { source, result } = run;
+  const steps = pendingSan
+    ? [...run.steps, { san: pendingSan, error: '' }]
+    : run.steps;
   const startScore = reviewScore(run, review.scores, 0);
   const rows = pairMainline(
     steps.map((_, i) => i + 1),

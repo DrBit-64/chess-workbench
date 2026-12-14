@@ -14,7 +14,7 @@ import {
   Typography,
   message,
 } from 'antd';
-import { Chess } from 'chess.js';
+import { Chess, type Move } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
@@ -101,6 +101,7 @@ export function AnalysisPage({
   );
   const [strength, setStrength] = useState(5);
   const [gameBusy, setGameBusy] = useState(false);
+  const [pendingMove, setPendingMove] = useState<Move>();
 
   useEffect(() => {
     if (capabilities)
@@ -172,15 +173,17 @@ export function AnalysisPage({
     return () => socket.close();
   }, [activeJobId]);
 
-  const activeFen = mode === 'play' && game ? game.current_fen : fen;
-  const boardSquareStyles = useMemo(() => {
-    if (!selectedSquare) return {};
-    try {
-      return lichessSquareStyles(activeFen, selectedSquare);
-    } catch {
-      return {};
-    }
-  }, [activeFen, selectedSquare]);
+  const playing = mode === 'play' ? game : undefined;
+  const activeFen = playing ? (pendingMove?.after ?? playing.current_fen) : fen;
+  const lastMove = playing
+    ? (pendingMove?.lan ?? playing.moves.at(-1)?.uci)
+    : undefined;
+  const canMove =
+    mode === 'analysis' || (game?.status === 'active' && !gameBusy);
+  const boardSquareStyles = useMemo(
+    () => lichessSquareStyles(activeFen, selectedSquare, lastMove),
+    [activeFen, selectedSquare, lastMove],
+  );
 
   async function runAnalysis() {
     setAnalyzing(true);
@@ -284,33 +287,44 @@ export function AnalysisPage({
     }
   }
 
-  async function moveInGame(source: string, target: string): Promise<boolean> {
-    if (!game || game.status !== 'active') return false;
+  function moveInGame(source: string, target: string): boolean {
+    if (!game || !canMove) return false;
     const board = new Chess(game.current_fen);
-    let uci = '';
+    if (board.turn() !== (game.user_color === 'white' ? 'w' : 'b'))
+      return false;
+    let move: Move;
     try {
-      const move = board.move({ from: source, to: target, promotion: 'q' });
-      if (!move) return false;
-      uci = `${source}${target}${move.promotion ?? ''}`;
+      move = board.move({ from: source, to: target, promotion: 'q' });
     } catch {
       return false;
     }
+    void submitGameMove(game, move);
+    return true;
+  }
+
+  async function submitGameMove(game: EngineGame, move: Move) {
+    // This endpoint returns both plies together. Show only the player's move until then.
+    setPendingMove(move);
+    setSelectedSquare(undefined);
     setGameBusy(true);
     try {
       const updated = await requestJson<EngineGame>(
         `/api/engine/games/${game.id}/moves`,
         {
           method: 'POST',
-          body: JSON.stringify({ uci, expected_version: game.version }),
+          body: JSON.stringify({
+            uci: move.lan,
+            expected_version: game.version,
+          }),
+          signal: AbortSignal.timeout(20000),
         },
       );
       setGame(updated);
-      setSelectedSquare(undefined);
-      return true;
+      setReview(undefined);
     } catch (error) {
       void message.error(error instanceof Error ? error.message : '落子失败');
-      return false;
     } finally {
+      setPendingMove(undefined);
       setGameBusy(false);
     }
   }
@@ -366,6 +380,7 @@ export function AnalysisPage({
   }
 
   function onSquareClick(square: string) {
+    if (!canMove) return;
     if (!selectedSquare) {
       selectOwnPiece(square);
       return;
@@ -384,7 +399,7 @@ export function AnalysisPage({
     }
     if (mode === 'analysis') {
       if (!moveOnAnalysisBoard(selectedSquare, square)) selectOwnPiece(square);
-    } else void moveInGame(selectedSquare, square);
+    } else moveInGame(selectedSquare, square);
   }
 
   const topLine = analysis?.lines[0];
@@ -401,6 +416,7 @@ export function AnalysisPage({
           </Typography.Text>
         </div>
         <Button
+          disabled={Boolean(playing && pendingMove)}
           href={'/practice?from=engine&fen=' + encodeURIComponent(activeFen)}
         >
           从这里练
@@ -408,7 +424,10 @@ export function AnalysisPage({
         <Segmented
           aria-label="工作台模式"
           value={mode}
-          onChange={(value) => setMode(value as 'analysis' | 'play')}
+          onChange={(value) => {
+            setSelectedSquare(undefined);
+            setMode(value as 'analysis' | 'play');
+          }}
           options={[
             { label: '局面分析', value: 'analysis' },
             { label: '指定局面对弈', value: 'play' },
@@ -454,6 +473,7 @@ export function AnalysisPage({
             <Chessboard
               id="analysis-board"
               position={activeFen}
+              arePiecesDraggable={canMove}
               animationDuration={FAST_MOVE_ANIMATION_MS}
               boardOrientation={
                 mode === 'play' ? (game?.user_color ?? userColor) : 'white'
@@ -461,8 +481,7 @@ export function AnalysisPage({
               onPieceDrop={(source, target) => {
                 if (mode === 'analysis')
                   return moveOnAnalysisBoard(source, target);
-                void moveInGame(source, target);
-                return false;
+                return moveInGame(source, target);
               }}
               onPieceDragBegin={(_, source) => selectOwnPiece(source)}
               onPieceDragEnd={() => setSelectedSquare(undefined)}
@@ -623,6 +642,8 @@ export function AnalysisPage({
                   <Tag>{game.user_color === 'white' ? '执白' : '执黑'}</Tag>
                   <Tag>强度 {game.strength}/8</Tag>
                   <Tag
+                    role="status"
+                    style={{ minWidth: '7em', textAlign: 'center' }}
                     className={
                       game.status === 'finished'
                         ? 'analysis-success-tag'
@@ -630,9 +651,17 @@ export function AnalysisPage({
                     }
                     color={game.status === 'finished' ? undefined : 'blue'}
                   >
-                    {game.status}
+                    {pendingMove ? '对手思考中…' : game.status}
                   </Tag>
-                  <Button onClick={() => setGame(undefined)}>新对局</Button>
+                  <Button
+                    disabled={gameBusy}
+                    onClick={() => {
+                      setSelectedSquare(undefined);
+                      setGame(undefined);
+                    }}
+                  >
+                    新对局
+                  </Button>
                 </Space>
                 <div className="game-move-list">
                   {game.moves.map((move) => (
@@ -643,16 +672,21 @@ export function AnalysisPage({
                       {move.ply}. {move.san}
                     </span>
                   ))}
+                  {pendingMove && (
+                    <span className="font-semibold">
+                      {game.moves.length + 1}. {pendingMove.san}
+                    </span>
+                  )}
                 </div>
                 <Space className="mt-4" wrap>
                   <Button
-                    loading={gameBusy}
-                    disabled={!game.moves.length}
+                    loading={gameBusy && !pendingMove}
+                    disabled={!game.moves.length || !!pendingMove}
                     onClick={() => void reviewGame()}
                   >
                     复盘我的决策
                   </Button>
-                  {review ? (
+                  {review && !pendingMove ? (
                     <Button
                       type="primary"
                       onClick={() => void saveReviewDraft()}
@@ -661,7 +695,7 @@ export function AnalysisPage({
                     </Button>
                   ) : null}
                 </Space>
-                {review ? (
+                {review && !pendingMove ? (
                   <div className="mt-4 grid gap-2">
                     {review.findings.map((finding) => (
                       <Alert

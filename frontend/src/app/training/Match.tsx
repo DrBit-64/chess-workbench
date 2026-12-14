@@ -1,4 +1,4 @@
-import { Chess, type Square } from 'chess.js';
+import { Chess, type Move, type Square } from 'chess.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { WorkbenchBoard } from '../../components/WorkbenchBoard';
@@ -175,7 +175,8 @@ export function Match({ id }: { id: string }) {
   const [tab, setTab] = useState<Tab>('任务');
   const [flip, setFlip] = useState(false);
   const [selected, select] = useState<Square>();
-  const [promotion, promote] = useState<string>();
+  const [promotion, promote] = useState<Move[]>();
+  const [pendingMove, setPendingMove] = useState<Move>();
   const [confirm, setConfirm] = useState(false);
   const [sourceOpen, setSourceOpen] = useState(false);
   const [reloading, reload] = useState(0);
@@ -301,6 +302,7 @@ export function Match({ id }: { id: string }) {
     } finally {
       if (flight.current === controller) {
         flight.current = undefined;
+        setPendingMove(undefined);
         setBusy(undefined);
       }
     }
@@ -347,7 +349,7 @@ export function Match({ id }: { id: string }) {
   const scripted = opt.mode === 'line';
   const i = cursor ?? steps.length;
   const step = steps[i - 1];
-  const fen = step?.fen ?? s.fen;
+  const fen = pendingMove?.after ?? step?.fen ?? s.fen;
   const current = step?.verdict ?? run.initial;
   const showEngine = Boolean(run.result && review.live.enabled);
   const notices = run.result
@@ -360,6 +362,12 @@ export function Match({ id }: { id: string }) {
     select(undefined);
     setCursor(index === steps.length ? undefined : index);
   }
+  function submitMove(chosen: Move) {
+    if (flight.current) return;
+    // Preview only. The confirmed attempt still owns the turn, verdict and reply.
+    setPendingMove(chosen);
+    void act('move', { uci: chosen.lan });
+  }
   function move(from: Square, to: Square) {
     if (!canPlay || !liveFen || flight.current) return false;
     const legal = new Chess(liveFen)
@@ -368,8 +376,8 @@ export function Match({ id }: { id: string }) {
     if (!legal.length) return false;
     if (legal[0].promotion) {
       select(undefined);
-      promote(from + to);
-    } else void act('move', { uci: from + to });
+      promote(legal);
+    } else submitMove(legal[0]);
     return true;
   }
   function click(square: Square) {
@@ -618,22 +626,26 @@ export function Match({ id }: { id: string }) {
                 )}
               </div>
             )}
-            {run.hint && <p className="tr-success">{run.hint}</p>}
+            {!pendingMove && run.hint && (
+              <p className="tr-success">{run.hint}</p>
+            )}
             {!scripted && (
               <p className="tr-muted">
                 {opponents[opt.opponent]} ·{' '}
                 {opt.feedback === 'instant' ? '立即提示' : '结束后复盘'}
                 <br />
-                {last && last.by !== '我'
-                  ? '实际应招 · ' + last.by + ' · '
-                  : ''}
-                裁判 · {current.source}
-                {current.estimated ? ' 估计' : ''}
+                {pendingMove ? (
+                  <>已走 · {pendingMove.san}</>
+                ) : (
+                  <>
+                    {last && last.by !== '我'
+                      ? '实际应招 · ' + last.by + ' · '
+                      : ''}
+                    裁判 · {current.source}
+                    {current.estimated ? ' 估计' : ''}
+                  </>
+                )}
               </p>
-            )}
-            {last?.notice && <p>{last.notice}</p>}
-            {waiting && !error && (
-              <p className="tr-muted">首次加载模型可能需要几秒。</p>
             )}
             <div className="tr-actions">
               <button
@@ -650,7 +662,7 @@ export function Match({ id }: { id: string }) {
               >
                 悔棋
               </button>
-              {current.claim && mine && !scripted && (
+              {!pendingMove && current.claim && mine && !scripted && (
                 <button
                   className="nb-btn"
                   disabled={!enabled}
@@ -668,6 +680,14 @@ export function Match({ id }: { id: string }) {
                 结束练习
               </button>
             </div>
+            {!pendingMove && last?.notice && <p>{last.notice}</p>}
+            {waiting &&
+              !error &&
+              !scripted &&
+              opt.opponent !== 'stockfish' &&
+              !steps.some((m) => m.by !== '我') && (
+                <p className="tr-muted">首次加载模型可能需要几秒。</p>
+              )}
           </>
         )}
         {!run.result && (
@@ -712,7 +732,11 @@ export function Match({ id }: { id: string }) {
               />
             )
           }
-          customSquareStyles={lichessSquareStyles(fen, selected, step?.uci)}
+          customSquareStyles={lichessSquareStyles(
+            fen,
+            selected,
+            pendingMove?.lan ?? step?.uci,
+          )}
           arePiecesDraggable={canPlay}
           onSquareClick={click}
           onPieceDrop={move}
@@ -729,7 +753,8 @@ export function Match({ id }: { id: string }) {
       <TrainingScore
         run={run}
         review={review}
-        index={i}
+        index={pendingMove ? steps.length + 1 : i}
+        pendingSan={pendingMove?.san}
         visible={tab === '棋谱'}
         busy={!!busy}
         choose={choose}
@@ -742,8 +767,9 @@ export function Match({ id }: { id: string }) {
         <PromotionDialog
           onClose={() => promote(undefined)}
           onChoose={(piece) => {
+            const chosen = promotion.find((move) => move.promotion === piece);
             promote(undefined);
-            void act('move', { uci: promotion + piece });
+            if (chosen) submitMove(chosen);
           }}
         />
       )}

@@ -45,7 +45,32 @@ test('engine workspace analyzes, queues, plays, reviews, and saves a draft', asy
   await page.getByText('指定局面对弈', { exact: true }).click();
   await page.getByRole('button', { name: '从当前局面开始' }).click();
   await expect(page.getByText('强度 5/8')).toBeVisible();
-  await clickBoardMove(page, 'e2', 'e4');
+  // The game endpoint sends both plies together. Keep it pending while we
+  // check that our pawn has landed and Black is still on the starting rank.
+  const reply = Promise.withResolvers<void>();
+  await page.route(
+    '**/api/engine/games/*/moves',
+    async (route) => {
+      await reply.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const played = clickBoardMove(page, 'e2', 'e4');
+  try {
+    await expect(
+      page.locator('[data-square="e4"] [data-piece="wP"]'),
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-square="e7"] [data-piece="bP"]'),
+    ).toBeVisible();
+    await expect(page.locator('.game-move-list span')).toHaveText(['1. e4']);
+    await expect(page.getByText('对手思考中…')).toBeVisible();
+    await expect(page.getByRole('button', { name: '新对局' })).toBeDisabled();
+  } finally {
+    reply.resolve();
+    await played;
+  }
   await expect(page.getByText('1. e4')).toBeVisible();
   await expect(page.getByText('2. e5')).toBeVisible();
 

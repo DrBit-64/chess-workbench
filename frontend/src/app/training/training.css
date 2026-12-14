@@ -207,6 +207,9 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+.training .tr-notation button:disabled {
+  opacity: 1;
+}
 .tr-score,
 .tr-task {
   padding: 0;
